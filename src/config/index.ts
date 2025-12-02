@@ -5,7 +5,7 @@ dotenv.config({ path: path.join(process.cwd(), ".env") });
 
 export default {
   env: process.env.NODE_ENV,
-  port: process.env.PORT || 8000,
+  port: process.env.PORT || 8005,
   url: {
     frontend_url: process.env.FRONTEND_URL,
     backend_url: process.env.BACKEND_URL,
