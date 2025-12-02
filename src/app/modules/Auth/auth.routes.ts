@@ -5,6 +5,7 @@ import { AuthController } from "./auth.controller";
 
 const router = express.Router();
 
+router.post("/register-owner", AuthController.registerOwner);
 router.post("/login", AuthController.loginUser);
 
 router.post("/forgot-password", AuthController.forgetPassword);

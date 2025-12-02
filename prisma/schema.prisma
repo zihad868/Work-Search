@@ -32,16 +32,17 @@ enum ServiceCategory {
 model User {
   id String @id @default(cuid())
 
-  firstName             String?
-  lastName              String?
-  email                 String     @unique
-  role                  UserRole
-  phoneNumber           String?
-  dateOfBirth           DateTime?
-  password              String?
-  profileImage          String?
-  privacyPolicyAccepted Boolean    @default(false)
-  status                UserStatus @default(ACTIVE)
+  firstName        String?
+  lastName         String?
+  email            String     @unique
+  role             UserRole
+  phoneNumber      String?
+  dateOfBirth      String?
+  password         String?
+  profileImage     String?
+  profileCompleted Boolean    @default(false)
+  status           UserStatus @default(ACTIVE)
+  adminApproped    Boolean    @default(false)
 
   otp          String?
   otpExpiresAt DateTime?
@@ -55,21 +56,25 @@ model User {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  owners    Owner[]
 
   @@map("users")
 }
 
 model Owner {
   id          String  @id @default(cuid())
+  userId      String
   loacation   String?
   companyName String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("owners")
 }
 
 model Cleaner {
-  id                  String          @id @default(cuid())
-  adminApproped       Boolean         @default(false)
+  id String @id @default(cuid())
+
   loacation           String?
   serviceCategory     ServiceCategory
   businessName        String

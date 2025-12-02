@@ -1,0 +1,6 @@
+{"level":"info","message":"Incoming request: GET /favicon.ico","service":"default-service-name","timestamp":"2025-12-02 15:09:10"}
+{"level":"info","message":"Incoming request: POST /api/v1/register-owner","service":"default-service-name","timestamp":"2025-12-02 15:19:40"}
+{"level":"info","message":"Incoming request: POST /api/v1/api/v1/auth/register-owner","service":"default-service-name","timestamp":"2025-12-02 15:19:53"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/register-owner","service":"default-service-name","timestamp":"2025-12-02 15:20:04"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/register-owner","service":"default-service-name","timestamp":"2025-12-02 15:29:27"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/register-owner","service":"default-service-name","timestamp":"2025-12-02 15:29:40"}

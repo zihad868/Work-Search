@@ -5,6 +5,17 @@ import catchAsync from "../../../shared/catchAsync";
 import sendResponse from "../../../shared/sendResponse";
 import { AuthServices } from "./auth.service";
 
+const registerOwner = catchAsync(async (req: Request, res: Response) => {
+  const result = await AuthServices.registerOwner(req.body);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Register owner successfully",
+    data: result,
+  });
+});
+
 const verifyUserByOTP = catchAsync(async (req: Request, res: Response) => {
   const { email, otp } = req.body;
 
@@ -117,6 +128,7 @@ const logOutUser = catchAsync(async (req: Request, res: Response) => {
 });
 
 export const AuthController = {
+  registerOwner,
   verifyUserByOTP,
   refreshToken,
   loginUser,
