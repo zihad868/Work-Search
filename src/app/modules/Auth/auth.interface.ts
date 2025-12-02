@@ -17,3 +17,5 @@ export type IRegisterCleaner = {
   dateOfBirth?: string;
   password: string;
 };
+
+export type IUpdateOwner = {};

@@ -9,7 +9,11 @@ import emailSender from "../../../helpars/emailSender/emailSender";
 import prisma from "../../../shared/prisma";
 import { jwtHelpers } from "../../../utils/jwtHelpers";
 import { comparePassword, hashPassword } from "../../../utils/passwordHelpers";
-import { IRegisterCleaner, IRegisterOwner } from "./auth.interface";
+import {
+  IRegisterCleaner,
+  IRegisterOwner,
+  IUpdateOwner,
+} from "./auth.interface";
 
 const registerOwner = async (payload: IRegisterOwner) => {
   const isExist = await prisma.user.findUnique({
@@ -216,6 +220,8 @@ const registerCleaner = async (payload: IRegisterCleaner) => {
 
   return result;
 };
+
+const updateOwner = async (id: string, payload: IUpdateOwner) => {};
 
 const verifyUserByOTP = async (email: string, otp: string) => {
   const user = await prisma.user.findUnique({

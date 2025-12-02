@@ -16,3 +16,6 @@
 {"level":"info","message":"Incoming request: POST /api/v1/auth/forgot-password","service":"default-service-name","timestamp":"2025-12-02 16:21:35"}
 {"level":"info","message":"Incoming request: POST /api/v1/auth/forgot-password","service":"default-service-name","timestamp":"2025-12-02 16:22:18"}
 {"level":"info","message":"Incoming request: PATCH /api/v1/auth/verify-otp","service":"default-service-name","timestamp":"2025-12-02 16:22:30"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/register-cleaner","service":"default-service-name","timestamp":"2025-12-02 16:44:28"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/register-cleaner","service":"default-service-name","timestamp":"2025-12-02 16:44:37"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/auth/verify-otp","service":"default-service-name","timestamp":"2025-12-02 16:45:09"}
