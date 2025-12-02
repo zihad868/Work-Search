@@ -11,12 +11,22 @@ generator client {
 enum UserRole {
   ADMIN
   CLENER
+  OWNER
 }
 
 enum UserStatus {
   ACTIVE
   SUSPENDED
   DELETED
+}
+
+enum ServiceCategory {
+  HOME_CLEAN
+  HOME_PAINTING
+  DETAILING_SERVICE
+  WINDOW_SERVICE
+  COMMERCIAL_SERVICE
+  HANDYMAN_GENERAL_WORK
 }
 
 model User {
@@ -57,17 +67,9 @@ model Owner {
   @@map("owners")
 }
 
-enum ServiceCategory {
-  HOME_CLEAN
-  HOME_PAINTING
-  DETAILING_SERVICE
-  WINDOW_SERVICE
-  COMMERCIAL_SERVICE
-  HANDYMAN_GENERAL_WORK
-}
-
-model Clener {
+model Cleaner {
   id                  String          @id @default(cuid())
+  adminApproped       Boolean         @default(false)
   loacation           String?
   serviceCategory     ServiceCategory
   businessName        String
@@ -78,5 +80,5 @@ model Clener {
   rate                Float
   businessImages      String[]
 
-  @@map("cleners")
+  @@map("cleaners")
 }

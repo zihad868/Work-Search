@@ -2,7 +2,7 @@ import { UserRole } from "@prisma/client";
 import express from "express";
 import { upload } from "../../../helpars/file/fileUploader";
 import auth from "../../middlewares/auth";
-import { UserController } from "./user.controller";
+import { UserController } from "./cleaner.controller";
 
 const router = express.Router();
 

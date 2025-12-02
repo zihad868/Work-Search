@@ -11,7 +11,7 @@ import prisma from "../../../shared/prisma";
 import { jwtHelpers } from "../../../utils/jwtHelpers";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 import { hashPassword } from "../../../utils/passwordHelpers";
-import { TSocialUser, TUser } from "./user.interface";
+import { TSocialUser, TUser } from "./cleaner.interface";
 
 const createUser = async (payload: TUser) => {
   if (!payload?.password) {
@@ -67,7 +67,7 @@ const createUser = async (payload: TUser) => {
       lastName: payload.lastName,
       email: payload.email,
       password: hashedPassword,
-      role: UserRole.USER,
+      role: UserRole.CLENER,
       otp: randomOtp,
       otpExpiresAt: otpExpiry,
       privacyPolicyAccepted: payload.privacyPolicyAccepted,
@@ -135,10 +135,9 @@ const createSocialUser = async (payload: TSocialUser) => {
         lastName: isUser.lastName,
         email: isUser.email,
         role: isUser.role,
-        image: isUser.image,
+        image: isUser.profileImage,
         phoneNumber: isUser.phoneNumber,
         dateOfBirth: isUser.dateOfBirth,
-        address: isUser.address,
       },
     };
   }
@@ -164,8 +163,7 @@ const createSocialUser = async (payload: TSocialUser) => {
       firstName: firstName,
       lastName: lastName,
       email: payload.email,
-      image: payload.image,
-      role: UserRole.USER,
+      role: UserRole.CLENER,
       isVerified: true,
       provider: payload.provider,
       privacyPolicyAccepted: true,
@@ -210,10 +208,8 @@ const createSocialUser = async (payload: TSocialUser) => {
       lastName: user.lastName,
       email: user.email,
       role: user.role,
-      image: user.image,
       phoneNumber: user.phoneNumber,
       dateOfBirth: user.dateOfBirth,
-      address: user.address,
     },
   };
 };
@@ -240,10 +236,8 @@ const updateUser = async (payload: Partial<TUser>, userId: string) => {
     lastName: updateUser.lastName,
     email: updateUser.email,
     role: updateUser.role,
-    image: updateUser.image,
     phoneNumber: updateUser.phoneNumber,
     dateOfBirth: updateUser.dateOfBirth,
-    address: updateUser.address,
   };
 };
 
@@ -275,7 +269,7 @@ const allUsers = async (
   const users = await prisma.user.findMany({
     where: {
       ...whereConditions,
-      role: UserRole.USER,
+      role: UserRole.CLENER,
       status: { not: UserStatus.DELETED },
     },
     select: {
@@ -284,10 +278,8 @@ const allUsers = async (
       lastName: true,
       email: true,
       role: true,
-      image: true,
       phoneNumber: true,
       dateOfBirth: true,
-      address: true,
       createdAt: true,
       updatedAt: true,
       isVerified: true,
@@ -306,7 +298,7 @@ const allUsers = async (
   const total = await prisma.user.count({
     where: {
       ...whereConditions,
-      role: UserRole.USER,
+      role: UserRole.CLENER,
     },
   });
 
