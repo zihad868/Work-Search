@@ -380,8 +380,10 @@ const forgetPassword = async (email: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, "User not found");
   }
 
-  const randomOtp = Math.floor(100000 + Math.random() * 900000).toString();
+  const randomOtp = Math.floor(1000 + Math.random() * 9000).toString();
   const otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
+
+  console.log(randomOtp);
 
   await prisma.user.update({
     where: {
