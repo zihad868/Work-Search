@@ -9,7 +9,7 @@ const generateToken = (
   if (typeof expiresIn === "string") {
     token = jwt.sign(payload, secret, {
       algorithm: "HS256",
-      expiresIn,
+      expiresIn:  expiresIn ? "30d" : "2h",,
     });
   } else {
     token = jwt.sign(payload, secret, {
