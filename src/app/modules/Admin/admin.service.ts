@@ -1,0 +1,113 @@
+import { UserRole, UserStatus } from "@prisma/client";
+import httpStatus from "http-status";
+import { Secret } from "jsonwebtoken";
+import config from "../../../config";
+import { otpEmail } from "../../../emails/otpEmail";
+import ApiError from "../../../errors/ApiErrors";
+import emailSender from "../../../helpars/emailSender/emailSender";
+import stripe from "../../../helpars/stripe/stripe";
+import { IPaginationOptions } from "../../../interfaces/paginations";
+import prisma from "../../../shared/prisma";
+import { jwtHelpers } from "../../../utils/jwtHelpers";
+import { paginationHelpers } from "../../../utils/paginationHelper";
+import { hashPassword } from "../../../utils/passwordHelpers";
+
+const allUsers = async (
+  filters: {
+    searchTerm?: string;
+  },
+  options: IPaginationOptions
+) => {
+  const { limit, page, skip, sortBy, sortOrder } =
+    paginationHelpers.calculatePagination(options);
+  const { searchTerm } = filters;
+
+  const andConditions: any[] = [];
+
+  if (searchTerm) {
+    andConditions.push({
+      OR: [
+        { firstName: { contains: searchTerm, mode: "insensitive" } },
+        { lastName: { contains: searchTerm, mode: "insensitive" } },
+        { email: { contains: searchTerm, mode: "insensitive" } },
+      ],
+    });
+  }
+
+  const whereConditions =
+    andConditions.length > 0 ? { AND: andConditions } : {};
+
+  const users = await prisma.user.findMany({
+    where: {
+      ...whereConditions,
+      role: UserRole.CLENER,
+      status: { not: UserStatus.DELETED },
+    },
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      email: true,
+      role: true,
+      phoneNumber: true,
+      dateOfBirth: true,
+      createdAt: true,
+      updatedAt: true,
+      isVerified: true,
+      status: true,
+    },
+    skip,
+    take: limit,
+    orderBy:
+      sortBy && sortOrder
+        ? { [sortBy]: sortOrder }
+        : {
+            createdAt: "desc",
+          },
+  });
+
+  const total = await prisma.user.count({
+    where: {
+      ...whereConditions,
+      role: UserRole.OWNER,
+    },
+  });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+    },
+    data: users,
+  };
+};
+
+const updateStatus = async (userId: string, status: UserStatus) => {
+  if (!userId) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "User ID is required");
+  }
+
+  const user = await prisma.user.update({
+    where: { id: userId },
+    data: { status },
+  });
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+  }
+
+  return {
+    id: user.id,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    email: user.email,
+    role: user.role,
+    status: user.status,
+  };
+};
+
+export const AdminService = {
+  allUsers,
+  updateStatus,
+};
