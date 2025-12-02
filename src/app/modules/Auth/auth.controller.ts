@@ -16,6 +16,17 @@ const registerOwner = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const registerCleaner = catchAsync(async (req: Request, res: Response) => {
+  const result = await AuthServices.registerCleaner(req.body);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Register cleaner successfully",
+    data: result,
+  });
+});
+
 const verifyUserByOTP = catchAsync(async (req: Request, res: Response) => {
   const { email, otp } = req.body;
 
@@ -129,6 +140,7 @@ const logOutUser = catchAsync(async (req: Request, res: Response) => {
 
 export const AuthController = {
   registerOwner,
+  registerCleaner,
   verifyUserByOTP,
   refreshToken,
   loginUser,
