@@ -18,4 +18,12 @@ export type IRegisterCleaner = {
   password: string;
 };
 
-export type IUpdateOwner = {};
+export type IUpdateOwner = {
+  firstName?: string;
+  lastName?: string;
+  profileImage?: string;
+  phoneNumber?: string;
+  dateOfBirth?: string;
+  loacation?: string;
+  companyName?: string;
+};

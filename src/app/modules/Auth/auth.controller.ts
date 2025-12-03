@@ -4,6 +4,7 @@ import config from "../../../config";
 import catchAsync from "../../../shared/catchAsync";
 import sendResponse from "../../../shared/sendResponse";
 import { AuthServices } from "./auth.service";
+import { fileUploadToS3 } from "../../../helpars/s3Bucket/fileUploadToS3";
 
 const registerOwner = catchAsync(async (req: Request, res: Response) => {
   const result = await AuthServices.registerOwner(req.body);
@@ -138,6 +139,37 @@ const logOutUser = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const updateOwner = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  let profileImage = "";
+
+  if (req.file) {
+    const file = req.file;
+
+    const uploadedUrl = await fileUploadToS3(
+      "profile",
+      "owner",
+      file.originalname,
+      file.mimetype,
+      file.path
+    );
+
+    profileImage = uploadedUrl;
+  }
+
+  const parsedData = JSON.parse(req.body.data);
+
+  const productData = { ...parsedData, profileImage: profileImage };
+
+  const result = await AuthServices.updateOwner(userId, productData);
+  sendResponse(res, {
+    success: true,
+    statusCode: 201,
+    message: "Owner profile update successfully",
+    data: result,
+  });
+});
+
 export const AuthController = {
   registerOwner,
   registerCleaner,
@@ -148,4 +180,5 @@ export const AuthController = {
   forgetPassword,
   resetPassword,
   logOutUser,
+  updateOwner,
 };

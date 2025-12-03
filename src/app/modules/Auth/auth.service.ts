@@ -221,7 +221,42 @@ const registerCleaner = async (payload: IRegisterCleaner) => {
   return result;
 };
 
-const updateOwner = async (id: string, payload: IUpdateOwner) => {};
+const updateOwner = async (userId: string, payload: IUpdateOwner) => {
+  const updateUser = await prisma.user.update({
+    where: { id: userId },
+    data: {
+      ...(payload.firstName && { firstName: payload.firstName }),
+      ...(payload.lastName && { lastName: payload.lastName }),
+      ...(payload.phoneNumber && { phoneNumber: payload.phoneNumber }),
+      ...(payload.dateOfBirth && { dateOfBirth: payload.dateOfBirth }),
+      ...(payload.profileImage && { profileImage: payload.profileImage }),
+
+      // Update Owner table using nested update
+      owners: {
+        updateMany: {
+          where: { userId },
+          data: {
+            ...(payload.loacation && { loacation: payload.loacation }),
+            ...(payload.companyName && { companyName: payload.companyName }),
+          },
+        },
+      },
+    },
+    include: {
+      owners: true,
+    },
+  });
+
+  return {
+    firstName: updateUser.firstName ?? null,
+    lastName: updateUser.lastName ?? null,
+    phoneNumber: updateUser.phoneNumber ?? null,
+    dateOfBirth: updateUser.dateOfBirth ?? null,
+    profileImage: updateUser.profileImage ?? null,
+    loacation: updateUser.owners[0]?.loacation ?? null,
+    companyName: updateUser.owners[0]?.companyName ?? null,
+  };
+};
 
 const verifyUserByOTP = async (email: string, otp: string) => {
   const user = await prisma.user.findUnique({
@@ -441,6 +476,9 @@ const loginUser = async (
       data: {
         accessToken,
         refreshToken,
+        role: userData.role,
+        profileCompleted: userData.profileCompleted,
+        adminApproped: userData.adminApproped,
       },
       message: "Login successful",
     };
@@ -567,6 +605,7 @@ export const AuthServices = {
   getMyProfile,
   forgetPassword,
   resetPassword,
+  updateOwner,
 };
 
 /*
