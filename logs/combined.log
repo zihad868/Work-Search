@@ -54,3 +54,9 @@
 {"level":"info","message":"Incoming request: PATCH /api/v1/auth/update-cleaner","service":"default-service-name","timestamp":"2025-12-03 11:42:10"}
 {"level":"info","message":"Incoming request: PATCH /api/v1/auth/update-cleaner","service":"default-service-name","timestamp":"2025-12-03 11:42:29"}
 {"level":"info","message":"Incoming request: PATCH /api/v1/auth/update-cleaner","service":"default-service-name","timestamp":"2025-12-03 11:43:00"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/registration","service":"default-service-name","timestamp":"2025-12-03 11:58:51"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/auth/verify-otp","service":"default-service-name","timestamp":"2025-12-03 11:59:17"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/login-email-password","service":"default-service-name","timestamp":"2025-12-03 11:59:27"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/registration","service":"default-service-name","timestamp":"2025-12-03 11:59:48"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/registration","service":"default-service-name","timestamp":"2025-12-03 11:59:57"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/owner-profile","service":"default-service-name","timestamp":"2025-12-03 12:00:15"}
