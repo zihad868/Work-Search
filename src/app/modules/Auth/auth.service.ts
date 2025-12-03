@@ -486,7 +486,7 @@ const loginUser = async (
 };
 
 // get user profile
-const getMyProfile = async (email: string) => {
+const getOwnerProfile = async (email: string) => {
   if (!email) {
     throw new ApiError(httpStatus.UNAUTHORIZED, "Unauthorized");
   }
@@ -501,12 +501,16 @@ const getMyProfile = async (email: string) => {
       lastName: true,
       email: true,
       role: true,
-      isVerified: true,
       phoneNumber: true,
       dateOfBirth: true,
-      createdAt: true,
-      updatedAt: true,
-      status: true,
+      profileImage: true,
+      profileCompleted: true,
+      owners: {
+        select: {
+          companyName: true,
+          loacation: true,
+        },
+      },
     },
   });
 
@@ -602,7 +606,7 @@ export const AuthServices = {
   refreshToken,
   loginUser,
   logOutUser,
-  getMyProfile,
+  getOwnerProfile,
   forgetPassword,
   resetPassword,
   updateOwner,

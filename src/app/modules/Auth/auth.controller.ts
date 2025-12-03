@@ -82,10 +82,10 @@ const loginUser = catchAsync(async (req: Request, res: Response) => {
 });
 
 // get user profile
-const getMyProfile = catchAsync(async (req: Request, res: Response) => {
+const getOwnerProfile = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
 
-  const result = await AuthServices.getMyProfile(user?.email);
+  const result = await AuthServices.getOwnerProfile(user?.email);
   sendResponse(res, {
     success: true,
     statusCode: 201,
@@ -176,7 +176,7 @@ export const AuthController = {
   verifyUserByOTP,
   refreshToken,
   loginUser,
-  getMyProfile,
+  getOwnerProfile,
   forgetPassword,
   resetPassword,
   logOutUser,

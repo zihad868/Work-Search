@@ -34,9 +34,9 @@ router.patch(
 router.get("/refresh-token", AuthController.refreshToken);
 
 router.get(
-  "/me",
+  "/owner-profile",
   auth(UserRole.ADMIN, UserRole.CLENER, UserRole.OWNER),
-  AuthController.getMyProfile
+  AuthController.getOwnerProfile
 );
 
 export const AuthRoutes = router;
