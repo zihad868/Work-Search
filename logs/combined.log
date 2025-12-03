@@ -34,3 +34,5 @@
 {"level":"info","message":"Incoming request: PATCH /api/v1/auth/update-owner","service":"default-service-name","timestamp":"2025-12-03 09:41:02"}
 {"level":"info","message":"Incoming request: PATCH /api/v1/auth/update-owner","service":"default-service-name","timestamp":"2025-12-03 09:41:34"}
 {"level":"info","message":"Incoming request: PATCH /api/v1/auth/update-owner","service":"default-service-name","timestamp":"2025-12-03 09:41:53"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/auth/update-owner","service":"default-service-name","timestamp":"2025-12-03 09:44:10"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/auth/update-owner","service":"default-service-name","timestamp":"2025-12-03 09:44:25"}
