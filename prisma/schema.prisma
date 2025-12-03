@@ -79,7 +79,7 @@ model Cleaner {
   loacation           String?
   serviceCategory     ServiceCategory?
   businessName        String?
-  businessDEscription String?
+  businessDescription String?
   businessLocation    String?
   govtId              String?
   license             String?

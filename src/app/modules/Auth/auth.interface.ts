@@ -1,4 +1,4 @@
-import { UserRole } from "@prisma/client";
+import { ServiceCategory, UserRole } from "@prisma/client";
 
 export type IRegisterOwner = {
   firstName?: string;
@@ -24,6 +24,25 @@ export type IUpdateOwner = {
   profileImage?: string;
   phoneNumber?: string;
   dateOfBirth?: string;
+  // Owner table
   loacation?: string;
   companyName?: string;
+};
+
+export type IUpdateCleaner = {
+  firstName?: string;
+  lastName?: string;
+  profileImage?: string;
+  phoneNumber?: string;
+  dateOfBirth?: string;
+  // Cleaner table
+  loacation?: string;
+  serviceCategory?: ServiceCategory;
+  businessName?: string;
+  businessDescription?: string;
+  businessLocation?: string;
+  govtId?: string;
+  license?: string;
+  rate?: string;
+  businessImages?: string[];
 };

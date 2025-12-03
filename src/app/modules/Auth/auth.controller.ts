@@ -170,6 +170,83 @@ const updateOwner = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const updateCleaner = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const parsedData = JSON.parse(req.body.data);
+
+  const updateData: any = { ...parsedData };
+
+  // Cast req.files to proper type for multer.fields
+  const files = req.files as {
+    profile?: Express.Multer.File[];
+    governmentId?: Express.Multer.File[];
+    license?: Express.Multer.File[];
+    business?: Express.Multer.File[];
+  };
+
+  // Upload profile image
+  if (files?.profile?.[0]) {
+    const profileFile = files.profile[0];
+    updateData.profileImage = await fileUploadToS3(
+      "profile",
+      "cleaner",
+      profileFile.originalname,
+      profileFile.mimetype,
+      profileFile.path
+    );
+  }
+
+  // Upload government ID if exists
+  if (files?.governmentId?.[0]) {
+    const govFile = files.governmentId[0];
+    updateData.govtId = await fileUploadToS3(
+      "governmentId",
+      "cleaner",
+      govFile.originalname,
+      govFile.mimetype,
+      govFile.path
+    );
+  }
+
+  // Upload license if exists
+  if (files?.license?.[0]) {
+    const licenseFile = files.license[0];
+    updateData.license = await fileUploadToS3(
+      "license",
+      "cleaner",
+      licenseFile.originalname,
+      licenseFile.mimetype,
+      licenseFile.path
+    );
+  }
+
+  // Upload business images if exist
+  if (files?.business?.length) {
+    updateData.businessImages = [];
+    for (const file of files.business) {
+      const url = await fileUploadToS3(
+        "business",
+        "cleaner",
+        file.originalname,
+        file.mimetype,
+        file.path
+      );
+      updateData.businessImages.push(url);
+    }
+  }
+
+  // Update cleaner associated with the user
+  const result = await AuthServices.updateCleaner(userId, updateData);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: 201,
+    message: "Cleaner profile updated successfully",
+    data: result,
+  });
+});
+
+
 export const AuthController = {
   registerOwner,
   registerCleaner,
@@ -181,4 +258,5 @@ export const AuthController = {
   resetPassword,
   logOutUser,
   updateOwner,
+  updateCleaner,
 };

@@ -12,6 +12,7 @@ import { comparePassword, hashPassword } from "../../../utils/passwordHelpers";
 import {
   IRegisterCleaner,
   IRegisterOwner,
+  IUpdateCleaner,
   IUpdateOwner,
 } from "./auth.interface";
 
@@ -222,6 +223,13 @@ const registerCleaner = async (payload: IRegisterCleaner) => {
 };
 
 const updateOwner = async (userId: string, payload: IUpdateOwner) => {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: {
+      owners: true,
+    },
+  });
+
   const updateUser = await prisma.user.update({
     where: { id: userId },
     data: {
@@ -233,8 +241,8 @@ const updateOwner = async (userId: string, payload: IUpdateOwner) => {
 
       // Update Owner table using nested update
       owners: {
-        updateMany: {
-          where: { userId },
+        update: {
+          where: { id: user?.owners[0]?.id },
           data: {
             ...(payload.loacation && { loacation: payload.loacation }),
             ...(payload.companyName && { companyName: payload.companyName }),
@@ -255,6 +263,78 @@ const updateOwner = async (userId: string, payload: IUpdateOwner) => {
     profileImage: updateUser.profileImage ?? null,
     loacation: updateUser.owners[0]?.loacation ?? null,
     companyName: updateUser.owners[0]?.companyName ?? null,
+  };
+};
+
+const updateCleaner = async (userId: string, payload: IUpdateCleaner) => {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: {
+      cleaners: true,
+    },
+  });
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+  }
+
+  const updateUser = await prisma.user.update({
+    where: { id: userId },
+    data: {
+      ...(payload.firstName && { firstName: payload.firstName }),
+      ...(payload.lastName && { lastName: payload.lastName }),
+      ...(payload.phoneNumber && { phoneNumber: payload.phoneNumber }),
+      ...(payload.dateOfBirth && { dateOfBirth: payload.dateOfBirth }),
+      ...(payload.profileImage && { profileImage: payload.profileImage }),
+
+      cleaners: {
+        update: {
+          where: { id: user.cleaners[0].id },
+          data: {
+            ...(payload.loacation && { loacation: payload.loacation }),
+            ...(payload.serviceCategory && {
+              serviceCategory: payload.serviceCategory,
+            }),
+            ...(payload.businessName && { businessName: payload.businessName }),
+            ...(payload.businessDescription && {
+              businessDescription: payload.businessDescription,
+            }),
+            ...(payload.businessLocation && {
+              businessLocation: payload.businessLocation,
+            }),
+            ...(payload.govtId && { govtId: payload.govtId }),
+            ...(payload.license && { license: payload.license }),
+            ...(payload.rate !== undefined && { rate: Number(payload.rate) }),
+            ...(payload.businessImages && {
+              businessImages: payload.businessImages,
+            }),
+          },
+        },
+      },
+    },
+    include: {
+      cleaners: true, // include cleaner data so we can return it
+    },
+  });
+
+  // Return combined object
+  const cleanerData = updateUser.cleaners[0]; // get the first cleaner
+
+  return {
+    firstName: updateUser.firstName ?? null,
+    lastName: updateUser.lastName ?? null,
+    phoneNumber: updateUser.phoneNumber ?? null,
+    dateOfBirth: updateUser.dateOfBirth ?? null,
+    profileImage: updateUser.profileImage ?? null,
+    loacation: cleanerData?.loacation ?? null,
+    serviceCategory: cleanerData?.serviceCategory ?? null,
+    businessName: cleanerData?.businessName ?? null,
+    businessDEscription: cleanerData?.businessDescription ?? null,
+    businessLocation: cleanerData?.businessLocation ?? null,
+    govtId: cleanerData?.govtId ?? null,
+    license: cleanerData?.license ?? null,
+    rate: cleanerData?.rate ?? null,
+    businessImages: cleanerData?.businessImages ?? [],
   };
 };
 
@@ -610,6 +690,7 @@ export const AuthServices = {
   forgetPassword,
   resetPassword,
   updateOwner,
+  updateCleaner,
 };
 
 /*

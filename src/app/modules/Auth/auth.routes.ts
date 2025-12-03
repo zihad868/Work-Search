@@ -8,6 +8,13 @@ const router = express.Router();
 
 const fileUpload = s3Uploader.single("file");
 
+export const updateCleaner = s3Uploader.fields([
+  { name: "profile", maxCount: 1 }, // cleaner profile image
+  { name: "governmentId", maxCount: 1 }, // governmentId profile image
+  { name: "license", maxCount: 1 }, // license profile image
+  { name: "business", maxCount: 10 }, // business photo images
+]);
+
 router.post("/register-owner", AuthController.registerOwner);
 router.post("/register-cleaner", AuthController.registerCleaner);
 router.post("/login-email-password", AuthController.loginUser);
@@ -29,6 +36,13 @@ router.patch(
   auth(UserRole.OWNER),
   fileUpload,
   AuthController.updateOwner
+);
+
+router.patch(
+  "/update-cleaner",
+  auth(UserRole.CLENER),
+  updateCleaner,
+  AuthController.updateCleaner
 );
 
 router.get("/refresh-token", AuthController.refreshToken);
