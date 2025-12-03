@@ -15,8 +15,8 @@ export const updateCleaner = s3Uploader.fields([
   { name: "business", maxCount: 10 }, // business photo images
 ]);
 
-router.post("/register-owner", AuthController.registerOwner);
-router.post("/register-cleaner", AuthController.registerCleaner);
+router.post("/registration", AuthController.registration);
+
 router.post("/login-email-password", AuthController.loginUser);
 
 router.post("/forgot-password", AuthController.forgetPassword);

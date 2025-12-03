@@ -16,7 +16,7 @@ import {
   IUpdateOwner,
 } from "./auth.interface";
 
-const registerOwner = async (payload: IRegisterOwner) => {
+const registration = async (payload: IRegisterOwner) => {
   const isExist = await prisma.user.findUnique({
     where: {
       email: payload.email,
@@ -82,35 +82,69 @@ const registerOwner = async (payload: IRegisterOwner) => {
 
       console.log("OTP", randomOtp);
 
-      const user = await tx.user.create({
-        data: {
-          firstName: payload.firstName,
-          lastName: payload.lastName,
-          phoneNumber: payload.phoneNumber,
-          dateOfBirth: payload.dateOfBirth,
-          email: payload.email,
-          password: hashPassword,
-          role: UserRole.OWNER,
-          otp: randomOtp,
-          otpExpiresAt: otpExpiry,
-          adminApproped: true,
-          profileCompleted: true,
-          // Create Owner
-          owners: {
-            create: {},
+      if (payload.role === UserRole.OWNER) {
+        const user = await tx.user.create({
+          data: {
+            firstName: payload.firstName,
+            lastName: payload.lastName,
+            phoneNumber: payload.phoneNumber,
+            dateOfBirth: payload.dateOfBirth,
+            email: payload.email,
+            password: hashPassword,
+            role: UserRole.OWNER,
+            otp: randomOtp,
+            otpExpiresAt: otpExpiry,
+            adminApproped: true,
+            profileCompleted: true,
+            // Create Owner
+            owners: {
+              create: {},
+            },
           },
-        },
-      });
+        });
 
-      const html = otpEmail(randomOtp);
-      await emailSender("OTP Verification Code", user.email, html);
-      return {
-        id: user.id,
-        email: user.email,
-        role: user.role,
-        profileCompleted: user.profileCompleted,
-        message: "OTP sent! Please verify your email to complete registration.",
-      };
+        const html = otpEmail(randomOtp);
+        await emailSender("OTP Verification Code", user.email, html);
+        return {
+          id: user.id,
+          email: user.email,
+          role: user.role,
+          profileCompleted: user.profileCompleted,
+          message:
+            "OTP sent! Please verify your email to complete registration.",
+        };
+      } else if (payload.role === UserRole.CLENER) {
+        const user = await tx.user.create({
+          data: {
+            firstName: payload.firstName,
+            lastName: payload.lastName,
+            phoneNumber: payload.phoneNumber,
+            dateOfBirth: payload.dateOfBirth,
+            email: payload.email,
+            password: hashPassword,
+            role: UserRole.CLENER,
+            otp: randomOtp,
+            otpExpiresAt: otpExpiry,
+            // Create Cleaner
+            cleaners: {
+              create: {},
+            },
+          },
+        });
+
+        const html = otpEmail(randomOtp);
+        await emailSender("OTP Verification Code", user.email, html);
+        return {
+          id: user.id,
+          email: user.email,
+          role: user.role,
+          profileCompleted: user.profileCompleted,
+          message:
+            "OTP sent! Please verify your email to complete registration.",
+        };
+      } else {
+        throw new ApiError(httpStatus.BAD_REQUEST, "Invalid role provided");
+      }
     },
     {
       timeout: 60000,
@@ -120,107 +154,107 @@ const registerOwner = async (payload: IRegisterOwner) => {
   return result;
 };
 
-const registerCleaner = async (payload: IRegisterCleaner) => {
-  const isExist = await prisma.user.findUnique({
-    where: {
-      email: payload.email,
-    },
-  });
+// const registerCleaner = async (payload: IRegisterCleaner) => {
+//   const isExist = await prisma.user.findUnique({
+//     where: {
+//       email: payload.email,
+//     },
+//   });
 
-  if (isExist?.isVerified === false) {
-    const randomOtp = Math.floor(1000 + Math.random() * 9000).toString();
-    const otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
+//   if (isExist?.isVerified === false) {
+//     const randomOtp = Math.floor(1000 + Math.random() * 9000).toString();
+//     const otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
 
-    console.log(randomOtp);
+//     console.log(randomOtp);
 
-    await prisma.user.update({
-      where: {
-        id: isExist.id,
-      },
-      data: {
-        otp: randomOtp,
-        otpExpiresAt: otpExpiry,
-      },
-    });
+//     await prisma.user.update({
+//       where: {
+//         id: isExist.id,
+//       },
+//       data: {
+//         otp: randomOtp,
+//         otpExpiresAt: otpExpiry,
+//       },
+//     });
 
-    const html = otpEmail(randomOtp);
+//     const html = otpEmail(randomOtp);
 
-    await emailSender("OTP", isExist.email, html);
+//     await emailSender("OTP", isExist.email, html);
 
-    return {
-      id: isExist.id,
-      email: isExist.email,
-      role: isExist.role,
-      profileCompleted: isExist.profileCompleted,
-      message: "OTP sent! Please verify your email",
-    };
-  }
+//     return {
+//       id: isExist.id,
+//       email: isExist.email,
+//       role: isExist.role,
+//       profileCompleted: isExist.profileCompleted,
+//       message: "OTP sent! Please verify your email",
+//     };
+//   }
 
-  if (isExist) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "This email is already registered!"
-    );
-  }
+//   if (isExist) {
+//     throw new ApiError(
+//       httpStatus.BAD_REQUEST,
+//       "This email is already registered!"
+//     );
+//   }
 
-  const hashPassword = await bcrypt.hash(payload.password, 12);
+//   const hashPassword = await bcrypt.hash(payload.password, 12);
 
-  // let stripeAccountId: string | undefined;
-  // if (payload.role === UserRole.ORGANIZER) {
-  //   const stripe_accountId = await createStripeAccount(payload?.email);
+//   // let stripeAccountId: string | undefined;
+//   // if (payload.role === UserRole.ORGANIZER) {
+//   //   const stripe_accountId = await createStripeAccount(payload?.email);
 
-  //   if (stripe_accountId) {
-  //     stripeAccountId = stripe_accountId;
-  //   } else {
-  //     throw new ApiError(
-  //       httpStatus.BAD_REQUEST,
-  //       "Stripe account creation failed"
-  //     );
-  //   }
-  // }
+//   //   if (stripe_accountId) {
+//   //     stripeAccountId = stripe_accountId;
+//   //   } else {
+//   //     throw new ApiError(
+//   //       httpStatus.BAD_REQUEST,
+//   //       "Stripe account creation failed"
+//   //     );
+//   //   }
+//   // }
 
-  const result = await prisma.$transaction(
-    async (tx) => {
-      const randomOtp = Math.floor(1000 + Math.random() * 9000).toString();
-      const otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
+//   const result = await prisma.$transaction(
+//     async (tx) => {
+//       const randomOtp = Math.floor(1000 + Math.random() * 9000).toString();
+//       const otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
 
-      console.log("OTP", randomOtp);
+//       console.log("OTP", randomOtp);
 
-      const user = await tx.user.create({
-        data: {
-          firstName: payload.firstName,
-          lastName: payload.lastName,
-          phoneNumber: payload.phoneNumber,
-          dateOfBirth: payload.dateOfBirth,
-          email: payload.email,
-          password: hashPassword,
-          role: UserRole.CLENER,
-          otp: randomOtp,
-          otpExpiresAt: otpExpiry,
-          // Create Cleaner
-          cleaners: {
-            create: {},
-          },
-        },
-      });
+//       const user = await tx.user.create({
+//         data: {
+//           firstName: payload.firstName,
+//           lastName: payload.lastName,
+//           phoneNumber: payload.phoneNumber,
+//           dateOfBirth: payload.dateOfBirth,
+//           email: payload.email,
+//           password: hashPassword,
+//           role: UserRole.CLENER,
+//           otp: randomOtp,
+//           otpExpiresAt: otpExpiry,
+//           // Create Cleaner
+//           cleaners: {
+//             create: {},
+//           },
+//         },
+//       });
 
-      const html = otpEmail(randomOtp);
-      await emailSender("OTP Verification Code", user.email, html);
-      return {
-        id: user.id,
-        email: user.email,
-        role: user.role,
-        profileCompleted: user.profileCompleted,
-        message: "OTP sent! Please verify your email to complete registration.",
-      };
-    },
-    {
-      timeout: 60000,
-    }
-  );
+//       const html = otpEmail(randomOtp);
+//       await emailSender("OTP Verification Code", user.email, html);
+//       return {
+//         id: user.id,
+//         email: user.email,
+//         role: user.role,
+//         profileCompleted: user.profileCompleted,
+//         message: "OTP sent! Please verify your email to complete registration.",
+//       };
+//     },
+//     {
+//       timeout: 60000,
+//     }
+//   );
 
-  return result;
-};
+//   return result;
+// };
 
 const updateOwner = async (userId: string, payload: IUpdateOwner) => {
   const user = await prisma.user.findUnique({
@@ -680,8 +714,7 @@ const logOutUser = async (email: string) => {
 };
 
 export const AuthServices = {
-  registerOwner,
-  registerCleaner,
+  registration,
   verifyUserByOTP,
   refreshToken,
   loginUser,

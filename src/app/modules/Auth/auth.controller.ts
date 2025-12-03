@@ -6,8 +6,8 @@ import sendResponse from "../../../shared/sendResponse";
 import { AuthServices } from "./auth.service";
 import { fileUploadToS3 } from "../../../helpars/s3Bucket/fileUploadToS3";
 
-const registerOwner = catchAsync(async (req: Request, res: Response) => {
-  const result = await AuthServices.registerOwner(req.body);
+const registration = catchAsync(async (req: Request, res: Response) => {
+  const result = await AuthServices.registration(req.body);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -17,16 +17,16 @@ const registerOwner = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const registerCleaner = catchAsync(async (req: Request, res: Response) => {
-  const result = await AuthServices.registerCleaner(req.body);
+// const registerCleaner = catchAsync(async (req: Request, res: Response) => {
+//   const result = await AuthServices.registerCleaner(req.body);
 
-  sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: "Register cleaner successfully",
-    data: result,
-  });
-});
+//   sendResponse(res, {
+//     statusCode: httpStatus.OK,
+//     success: true,
+//     message: "Register cleaner successfully",
+//     data: result,
+//   });
+// });
 
 const verifyUserByOTP = catchAsync(async (req: Request, res: Response) => {
   const { email, otp } = req.body;
@@ -246,10 +246,8 @@ const updateCleaner = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-
 export const AuthController = {
-  registerOwner,
-  registerCleaner,
+  registration,
   verifyUserByOTP,
   refreshToken,
   loginUser,

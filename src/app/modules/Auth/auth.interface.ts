@@ -7,6 +7,7 @@ export type IRegisterOwner = {
   phoneNumber?: string;
   dateOfBirth?: string;
   password: string;
+  role: UserRole;
 };
 
 export type IRegisterCleaner = {
