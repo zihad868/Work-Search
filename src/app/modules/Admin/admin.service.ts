@@ -15,12 +15,13 @@ import { hashPassword } from "../../../utils/passwordHelpers";
 const allUsers = async (
   filters: {
     searchTerm?: string;
+    role?: UserRole;
   },
   options: IPaginationOptions
 ) => {
   const { limit, page, skip, sortBy, sortOrder } =
     paginationHelpers.calculatePagination(options);
-  const { searchTerm } = filters;
+  const { searchTerm, role } = filters;
 
   const andConditions: any[] = [];
 
@@ -34,13 +35,18 @@ const allUsers = async (
     });
   }
 
+  if (role) {
+    andConditions.push({
+      role: role,
+    });
+  }
+
   const whereConditions =
     andConditions.length > 0 ? { AND: andConditions } : {};
 
   const users = await prisma.user.findMany({
     where: {
       ...whereConditions,
-      role: UserRole.CLENER,
       status: { not: UserStatus.DELETED },
     },
     select: {
@@ -69,7 +75,6 @@ const allUsers = async (
   const total = await prisma.user.count({
     where: {
       ...whereConditions,
-      role: UserRole.OWNER,
     },
   });
 

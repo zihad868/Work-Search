@@ -9,7 +9,7 @@ import { AdminService } from "./admin.service";
 
 const allUsers = catchAsync(async (req: Request, res: Response) => {
   const options = pick(req.query, paginationFields);
-  const filters = pick(req.query, ["searchTerm"]);
+  const filters = pick(req.query, ["searchTerm", "role"]);
 
   const result = await AdminService.allUsers(filters, options);
 

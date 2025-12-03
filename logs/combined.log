@@ -87,3 +87,14 @@
 {"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-03 14:47:27"}
 {"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-03 14:47:44"}
 {"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-03 14:48:40"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/cleaner-profile","service":"default-service-name","timestamp":"2025-12-03 15:03:14"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/users","service":"default-service-name","timestamp":"2025-12-03 17:21:56"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-users","service":"default-service-name","timestamp":"2025-12-03 17:22:10"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-users?page=1&limit=1","service":"default-service-name","timestamp":"2025-12-03 17:25:17"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-users?role","service":"default-service-name","timestamp":"2025-12-03 17:25:24"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-users","service":"default-service-name","timestamp":"2025-12-03 17:25:41"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-users?role=CLENER","service":"default-service-name","timestamp":"2025-12-03 17:25:50"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-users?role=CLENER","service":"default-service-name","timestamp":"2025-12-03 17:26:33"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-users","service":"default-service-name","timestamp":"2025-12-03 17:26:42"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-users","service":"default-service-name","timestamp":"2025-12-03 17:27:03"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-users?role=OWNER","service":"default-service-name","timestamp":"2025-12-03 17:27:12"}

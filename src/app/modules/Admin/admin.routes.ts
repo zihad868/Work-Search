@@ -14,6 +14,6 @@ router.patch(
   AdminController.updateStatus
 );
 
-router.get("/", AdminController.allUsers);
+router.get("/get-users", AdminController.allUsers);
 
-export const OwnerRoutes = router;
+export const AdminRoutes = router;
