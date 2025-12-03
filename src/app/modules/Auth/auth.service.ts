@@ -496,12 +496,18 @@ const loginUser = async (
     },
   });
 
+  console.log(fcmToken);
+
   if (!userData) {
     throw new ApiError(404, "User not found");
   }
 
   if (userData.status === UserStatus.DELETED) {
     throw new ApiError(403, "Your account is deleted");
+  }
+
+  if (userData.status === UserStatus.SUSPENDED) {
+    throw new ApiError(403, "Your account is suspended");
   }
 
   if (!password || !userData?.password) {
@@ -526,6 +532,7 @@ const loginUser = async (
         id: userData.id,
       },
       data: {
+        fcmToken: fcmToken,
         otp: randomOtp,
         otpExpiresAt: otpExpiry,
       },
@@ -627,6 +634,21 @@ const loginWithGoogle = async (payload: IGoogleLogin) => {
           fcmToken: payload.fcmToken,
         },
       });
+
+      // Create Owner and Cleaner
+      if (payload.role === "OWNER") {
+        await TX.owner.create({
+          data: {
+            userId: newUser.id,
+          },
+        });
+      } else if (payload.role === "CLENER") {
+        await TX.cleaner.create({
+          data: {
+            userId: newUser.id,
+          },
+        });
+      }
 
       const accessToken = jwtHelpers.generateToken(
         {
@@ -778,6 +800,7 @@ const getCleanerProfile = async (email: string) => {
       dateOfBirth: true,
       profileImage: true,
       profileCompleted: true,
+      fcmToken: true,
       cleaners: {
         select: {
           loacation: true,
@@ -884,6 +907,7 @@ export const AuthServices = {
   verifyUserByOTP,
   refreshToken,
   loginUser,
+  loginWithGoogle,
   logOutUser,
   getOwnerProfile,
   getCleanerProfile,

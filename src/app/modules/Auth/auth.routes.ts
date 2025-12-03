@@ -18,6 +18,7 @@ export const updateCleaner = s3Uploader.fields([
 router.post("/registration", AuthController.registration);
 
 router.post("/login-email-password", AuthController.loginUser);
+router.post("/google-login", AuthController.loginWithGoogle);
 
 router.post("/forgot-password", AuthController.forgetPassword);
 
