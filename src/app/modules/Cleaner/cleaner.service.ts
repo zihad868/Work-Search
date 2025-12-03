@@ -1,0 +1,83 @@
+import { UserRole } from "@prisma/client";
+import { IPaginationOptions } from "../../../interfaces/paginations";
+import { paginationHelpers } from "../../../utils/paginationHelper";
+import prisma from "../../../shared/prisma";
+
+const getCleaner = async (
+  filters: {
+    searchTerm?: string;
+    role?: UserRole;
+  },
+  options: IPaginationOptions
+) => {
+  const { limit, page, skip, sortBy, sortOrder } =
+    paginationHelpers.calculatePagination(options);
+  const { searchTerm, role } = filters;
+
+  const andConditions: any[] = [];
+
+  if (searchTerm) {
+    andConditions.push({
+      OR: [
+        { firstName: { contains: searchTerm, mode: "insensitive" } },
+        { lastName: { contains: searchTerm, mode: "insensitive" } },
+        { email: { contains: searchTerm, mode: "insensitive" } },
+      ],
+    });
+  }
+
+  if (role) {
+    andConditions.push({
+      role: role,
+    });
+  }
+
+  const whereConditions =
+    andConditions.length > 0 ? { AND: andConditions } : {};
+
+  const users = await prisma.user.findMany({
+    where: {
+      ...whereConditions,
+    },
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      email: true,
+      role: true,
+      phoneNumber: true,
+      dateOfBirth: true,
+      createdAt: true,
+      updatedAt: true,
+      isVerified: true,
+      status: true,
+    },
+    skip,
+    take: limit,
+    orderBy:
+      sortBy && sortOrder
+        ? { [sortBy]: sortOrder }
+        : {
+            createdAt: "desc",
+          },
+  });
+
+  const total = await prisma.user.count({
+    where: {
+      ...whereConditions,
+    },
+  });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+    },
+    data: users,
+  };
+};
+
+export const CleanerService = {
+  getCleaner,
+};
