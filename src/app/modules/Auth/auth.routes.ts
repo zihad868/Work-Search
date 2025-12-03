@@ -53,4 +53,10 @@ router.get(
   AuthController.getOwnerProfile
 );
 
+router.get(
+  "/cleaner-profile",
+  auth(UserRole.CLENER),
+  AuthController.getCleanerProfile
+);
+
 export const AuthRoutes = router;

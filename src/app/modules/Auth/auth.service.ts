@@ -635,6 +635,48 @@ const getOwnerProfile = async (email: string) => {
   return userProfile;
 };
 
+const getCleanerProfile = async (email: string) => {
+  if (!email) {
+    throw new ApiError(httpStatus.UNAUTHORIZED, "Unauthorized");
+  }
+
+  const userProfile = await prisma.user.findUnique({
+    where: {
+      email,
+    },
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      email: true,
+      role: true,
+      phoneNumber: true,
+      dateOfBirth: true,
+      profileImage: true,
+      profileCompleted: true,
+      cleaners: {
+        select: {
+          loacation: true,
+          serviceCategory: true,
+          businessName: true,
+          businessDescription: true,
+          businessLocation: true,
+          govtId: true,
+          license: true,
+          rate: true,
+          businessImages: true,
+        },
+      },
+    },
+  });
+
+  if (!userProfile) {
+    throw new ApiError(404, "User not found");
+  }
+
+  return userProfile;
+};
+
 const forgetPassword = async (email: string) => {
   const user = await prisma.user.findUnique({
     where: {
@@ -720,6 +762,7 @@ export const AuthServices = {
   loginUser,
   logOutUser,
   getOwnerProfile,
+  getCleanerProfile,
   forgetPassword,
   resetPassword,
   updateOwner,

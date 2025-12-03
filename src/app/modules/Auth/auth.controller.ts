@@ -94,6 +94,18 @@ const getOwnerProfile = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getCleanerProfile = catchAsync(async (req: Request, res: Response) => {
+  const user = req.user;
+
+  const result = await AuthServices.getCleanerProfile(user?.email);
+  sendResponse(res, {
+    success: true,
+    statusCode: 201,
+    message: "User profile retrieved successfully",
+    data: result,
+  });
+});
+
 const forgetPassword = catchAsync(async (req: Request, res: Response) => {
   const { email } = req.body;
 
@@ -252,6 +264,7 @@ export const AuthController = {
   refreshToken,
   loginUser,
   getOwnerProfile,
+  getCleanerProfile,
   forgetPassword,
   resetPassword,
   logOutUser,
