@@ -628,10 +628,11 @@ const loginWithGoogle = async (payload: IGoogleLogin) => {
         data: {
           ...(payload.firstName && { firstName: payload.firstName }),
           ...(payload.lastName && { lastName: payload.lastName }),
+          ...(payload.profileImage && { profileImage: payload.profileImage }),
+          ...(payload.fcmToken && { fcmToken: payload.fcmToken }),
           role: payload.role,
           email: payload.email,
           isVerified: true,
-          fcmToken: payload.fcmToken,
         },
       });
 
@@ -677,7 +678,6 @@ const loginWithGoogle = async (payload: IGoogleLogin) => {
         data: {
           accessToken: accessToken,
           refreshToken: refreshToken,
-          fcmToken: payload.fcmToken,
         },
       });
 
