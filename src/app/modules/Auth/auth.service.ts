@@ -10,6 +10,7 @@ import prisma from "../../../shared/prisma";
 import { jwtHelpers } from "../../../utils/jwtHelpers";
 import { comparePassword, hashPassword } from "../../../utils/passwordHelpers";
 import {
+  IGoogleLogin,
   IRegisterCleaner,
   IRegisterOwner,
   IUpdateCleaner,
@@ -487,7 +488,7 @@ const refreshToken = async (refreshToken: string) => {
 const loginUser = async (
   email: string,
   password: string,
-  keepMeLogin?: boolean
+  fcmToken?: string
 ) => {
   const userData = await prisma.user.findUniqueOrThrow({
     where: {
@@ -583,6 +584,7 @@ const loginUser = async (
       data: {
         accessToken: accessToken,
         refreshToken: refreshToken,
+        fcmToken: fcmToken,
       },
     });
 
@@ -595,6 +597,128 @@ const loginUser = async (
         adminApproped: userData.adminApproped,
       },
       message: "Login successful",
+    };
+  }
+};
+
+const loginWithGoogle = async (payload: IGoogleLogin) => {
+  const userData = await prisma.user.findUnique({
+    where: {
+      email: payload.email,
+    },
+  });
+
+  if (userData?.status === "SUSPENDED") {
+    throw new ApiError(
+      403,
+      "Your account has been suspended. Please contact support."
+    );
+  }
+
+  if (!userData) {
+    const user = await prisma.$transaction(async (TX) => {
+      const newUser = await TX.user.create({
+        data: {
+          ...(payload.firstName && { firstName: payload.firstName }),
+          ...(payload.lastName && { lastName: payload.lastName }),
+          role: payload.role,
+          email: payload.email,
+          isVerified: true,
+          fcmToken: payload.fcmToken,
+        },
+      });
+
+      const accessToken = jwtHelpers.generateToken(
+        {
+          id: newUser.id,
+          email: newUser.email,
+          role: newUser.role,
+        },
+        config.jwt.jwt_secret as Secret,
+        config.jwt.expires_in as string
+      );
+
+      const refreshToken = jwtHelpers.generateToken(
+        {
+          id: newUser.id,
+          email: newUser.email,
+          role: newUser.role,
+        },
+        config.jwt.refresh_token_secret as Secret,
+        config.jwt.refresh_token_expires_in as string
+      );
+
+      const updateUser = await TX.user.update({
+        where: {
+          email: newUser.email,
+        },
+        data: {
+          accessToken: accessToken,
+          refreshToken: refreshToken,
+          fcmToken: payload.fcmToken,
+        },
+      });
+
+      return {
+        id: updateUser.id,
+        firstName: updateUser.firstName,
+        lastName: updateUser.lastName,
+        accessToken,
+        refreshToken,
+        role: updateUser.role,
+        profileCompleted: updateUser.profileCompleted,
+      };
+    });
+
+    return {
+      id: user.id,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      accessToken: user.accessToken,
+      refreshToken: user.refreshToken,
+      role: user.role,
+      profileCompleted: user.profileCompleted,
+    };
+  } else {
+    const accessToken = jwtHelpers.generateToken(
+      {
+        id: userData.id,
+        email: userData.email,
+        role: userData.role,
+      },
+      config.jwt.jwt_secret as Secret,
+      config.jwt.expires_in as string
+    );
+
+    const refreshToken = jwtHelpers.generateToken(
+      {
+        id: userData.id,
+        email: userData.email,
+        role: userData.role,
+      },
+      config.jwt.refresh_token_secret as Secret,
+      config.jwt.refresh_token_expires_in as string
+    );
+
+    const updateUser = await prisma.user.update({
+      where: {
+        email: userData.email,
+      },
+      data: {
+        ...(payload.firstName && { firstName: payload.firstName }),
+        ...(payload.lastName && { lastName: payload.lastName }),
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+        fcmToken: payload.fcmToken,
+      },
+    });
+
+    return {
+      id: userData.id,
+      accessToken,
+      refreshToken,
+      role: updateUser.role,
+      profileCompleted: updateUser.profileCompleted,
     };
   }
 };

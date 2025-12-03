@@ -43,6 +43,7 @@ model User {
   profileCompleted Boolean    @default(false)
   status           UserStatus @default(ACTIVE)
   adminApproped    Boolean    @default(false)
+  fcmToken         String?
 
   otp          String?
   otpExpiresAt DateTime?

@@ -47,3 +47,12 @@ export type IUpdateCleaner = {
   rate?: string;
   businessImages?: string[];
 };
+
+export interface IGoogleLogin {
+  email: string;
+  firstName?: string;
+  lastName?: string;
+  fcmToken?: string;
+  profileImage?: string;
+  role: UserRole;
+}
