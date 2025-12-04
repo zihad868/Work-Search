@@ -42,7 +42,21 @@ enum CallStatus {
 enum ChatType {
   MESSAGE
   CALL
-  
+  IMAGE
+  DOCUMENT
+  OFFER
+}
+
+enum MessageStatus {
+  SENT
+  DELIVERED
+  READ
+}
+
+enum OfferStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
 }
 
 model User {
@@ -75,12 +89,21 @@ model User {
 
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+
   owners                 Owner[]
   cleaners               Cleaner[]
+
+  // For chats
   senderMessage          Chat[]   @relation("senderMessage")
   receiversMessage       Chat[]   @relation("receiverMessage")
+  
+  // For calls
   callsFrom              Call[]  @relation("caller")
   callsTo                Call[]  @relation("receiver")
+
+  // For offers
+  offersSent             Offer[]  @relation("OffersSent")
+  offersReceived         Offer[]  @relation("OffersReceived")
 
   @@map("users")
 }
@@ -122,6 +145,17 @@ model Chat {
   receiverId          String
   chatType            ChatType 
   message             String?
+  messageStatus       MessageStatus @default(SENT) 
+
+  // For offer messages
+  offerId             String?      // Link to Offer model
+  offer               Offer?       @relation(fields: [offerId], references: [id])
+
+  // 
+  fileUrls            String[]      // For images, videos, audio, documents
+  fileName            String?      // Original file name
+  fileSize            Int?         // File size in bytes
+  fileMimeType        String?      // image/jpeg, video/mp4, audio/mpeg
 
   sernder  User @relation("senderMessage",fields: [senderId], references: [id], onDelete: Cascade) 
   receiver User @relation("receiverMessage",fields: [receiverId], references: [id], onDelete: Cascade) 
@@ -143,4 +177,33 @@ model Call {
 
   caller   User @relation("caller", fields: [callerId], references: [id])
   receiver User @relation("receiver", fields: [receiverId], references: [id])
+}
+
+
+model Offer {
+  id                  String      @id @default(cuid())
+  senderId            String      // Cleaner sending offer
+  receiverId          String      // Owner receiving offer
+  
+  title               String
+  description         String  
+  price               Float
+  
+  scheduledDate       String
+  scheduledTime       String
+  estimatedArrival    String
+  estimatedWorkTime   String
+  location            String
+  
+  status              OfferStatus @default(PENDING)
+  
+  sender              User        @relation("OffersSent", fields: [senderId], references: [id])
+  receiver            User        @relation("OffersReceived", fields: [receiverId], references: [id])
+  
+  chats               Chat[]      // Link to chat messages
+  
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  
+  @@map("offers")
 }
