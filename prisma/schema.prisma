@@ -131,10 +131,8 @@ model Chat {
 }
 
 
-
 model Call {
   id          String   @id @default(uuid())
-  callId      String
   callerId    String
   receiverId  String
   status      CallStatus @default(PENDING)

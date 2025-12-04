@@ -107,7 +107,26 @@ export function initializeWebSocket(server: any) {
             );
           }
 
-          // ===== MANUAL DISCONNECT =====
+          // ===== Create Call ===== //
+          if (data.type === "createCall") {
+            const { receiverId } = data;
+            const call = await prisma.call.create({
+              data: {
+                callerId: senderId,
+                receiverId: receiverId,
+              },
+            });
+
+            ws.send(
+              JSON.stringify({
+                type: "createCall",
+                answer: call,
+                createdAt: new Date().toISOString(),
+              })
+            );
+          }
+
+          // ===== MANUAL DISCONNECT ===== //
           if (data.type === "disconnect") {
             const presence = connectedUsers.get(senderId);
             if (presence) presence.ws.close();
