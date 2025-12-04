@@ -20,21 +20,6 @@ export function initializeWebSocket(server: any) {
 
   wss.on("connection", async (ws: WebSocket, req) => {
     try {
-      // 🔑 Expect plain token in headers
-
-      console.log("🔍 WS DEBUG");
-
-      console.log("authorization =", req.headers["authorization"]);
-
-      console.log("url =", req.url);
-
-      console.log(
-        "sec-websocket-protocol =",
-        req.headers["sec-websocket-protocol"]
-      );
-
-      console.log("cookie =", req.headers["cookie"]);
-
       const token = req.headers["authorization"] as string;
 
       if (!token) {
