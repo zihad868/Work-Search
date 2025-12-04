@@ -43,5 +43,6 @@ export const socketAuth = async (token: string) => {
     id: user.id, // ✅ userId from DB
     email: user.email,
     role: user.role,
+    name: `${user.firstName} ${user.lastName}`,
   };
 };

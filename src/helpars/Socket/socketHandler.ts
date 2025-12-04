@@ -3,6 +3,7 @@ import WebSocket, { WebSocketServer } from "ws";
 import prisma from "../../shared/prisma";
 import { socketAuth } from "./socketAuth";
 import { ChatServices } from "../../app/modules/Chat/chat.service";
+import { NotificationService } from "../../app/modules/Notification/notification.servive";
 
 interface Presence {
   ws: WebSocket;
@@ -124,6 +125,23 @@ export function initializeWebSocket(server: any) {
                 createdAt: new Date().toISOString(),
               })
             );
+
+            const callReceiver = await prisma.user.findUnique({
+              where: {
+                id: receiverId,
+              },
+            });
+
+            // Call Reviver Send Notification
+            if (callReceiver?.fcmToken) {
+              await NotificationService.CreateCallNotification(
+                call.id,
+                verifiedUser.name,
+                "CALL_ALERT",
+                receiverId,
+                callReceiver.fcmToken
+              );
+            }
           }
 
           // ===== MANUAL DISCONNECT ===== //
