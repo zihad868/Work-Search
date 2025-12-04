@@ -30,7 +30,7 @@ const CreateCallNotification = async (
       notification: {
         channelId: "default_channel",
         sound: "notification_sound",
-        priority: "high",
+        priority: "high" as const,
       },
     },
     apns: {
