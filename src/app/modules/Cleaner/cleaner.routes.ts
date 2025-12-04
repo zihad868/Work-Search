@@ -2,11 +2,12 @@ import { UserRole } from "@prisma/client";
 import express from "express";
 import { upload } from "../../../helpars/file/fileUploader";
 import auth from "../../middlewares/auth";
+import { CleanerController } from "./cleaner.controller";
 
 const router = express.Router();
 
 const singleUpload = upload.single("image");
 
-router.get("/get-cleaner", auth(), singleUpload);
+router.get("/get-cleaner", auth(), CleanerController.getCleaner);
 
 export const CleanerRoutes = router;
