@@ -41,9 +41,9 @@ const auth = (...roles: string[]) => {
         throw new ApiError(httpStatus.FORBIDDEN, "Forbidden!");
       }
 
-      if (user?.accessToken !== token) {
-        throw new ApiError(401, "Invalid token!");
-      }
+      // if (user?.accessToken !== token) {
+      //   throw new ApiError(401, "Invalid token!");
+      // }
 
       req.user = verifiedUser;
 

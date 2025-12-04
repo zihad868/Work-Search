@@ -29,6 +29,11 @@ enum ServiceCategory {
   HANDYMAN_GENERAL_WORK
 }
 
+
+enum msgType {
+  MESSAGE
+}
+
 model User {
   id String @id @default(cuid())
 
@@ -44,21 +49,25 @@ model User {
   status           UserStatus @default(ACTIVE)
   adminApproped    Boolean    @default(false)
   fcmToken         String?
+  isOnline         Boolean @default(false)
+  lastSeen         DateTime?
 
-  otp          String?
-  otpExpiresAt DateTime?
-  isVerified   Boolean   @default(false)
+  otp              String?
+  otpExpiresAt     DateTime?
+  isVerified       Boolean   @default(false)
 
   stripeCustomerId String?
   provider         String?
 
-  accessToken  String?
-  refreshToken String?
+  accessToken      String?
+  refreshToken     String?
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  owners    Owner[]
-  cleaners Cleaner[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  owners          Owner[]
+  cleaners        Cleaner[]
+  receivers       Chat[]   @relation("receiver")
+  sender          Chat[]   @relation("sender")
 
   @@map("users")
 }
@@ -91,4 +100,21 @@ model Cleaner {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("cleaners")
+}
+
+
+model Chat {
+  id                  String @id @default(cuid())
+  senderId            String
+  receiverId          String
+  msgType             msgType 
+  message             String?
+
+  sernder  User @relation("sender",fields: [senderId], references: [id], onDelete: Cascade) 
+  receiver User @relation("receiver",fields: [receiverId], references: [id], onDelete: Cascade) 
+
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("chats")
 }

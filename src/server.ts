@@ -1,6 +1,7 @@
 import { Server } from "http";
 import app from "./app";
 import config from "./config";
+import { initializeWebSocket } from "./helpars/Socket/socketHandler";
 
 let server: Server;
 
@@ -10,6 +11,9 @@ function main() {
     server = app.listen(config.port, () => {
       console.log("Server is running on port", config.port);
     });
+
+    // Socket connection
+    initializeWebSocket(server);
   } catch (error) {
     console.log(error);
   }
