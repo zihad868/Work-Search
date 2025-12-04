@@ -112,3 +112,7 @@
 {"level":"info","message":"Incoming request: GET /api/v1/auth/cleaner-profile","service":"default-service-name","timestamp":"2025-12-04 10:35:06"}
 {"level":"info","message":"Incoming request: GET /api/v1/auth/cleaner-profile","service":"default-service-name","timestamp":"2025-12-04 10:36:16"}
 {"level":"info","message":"Incoming request: GET /api/v1/auth/cleaner-profile","service":"default-service-name","timestamp":"2025-12-04 10:36:39"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/cleaner-profile","service":"default-service-name","timestamp":"2025-12-04 10:48:58"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/cleaner-profile","service":"default-service-name","timestamp":"2025-12-04 10:49:00"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/cleaner-profile","service":"default-service-name","timestamp":"2025-12-04 10:52:17"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/cleaner-profile","service":"default-service-name","timestamp":"2025-12-04 10:52:29"}

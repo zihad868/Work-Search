@@ -4,7 +4,6 @@ import prisma from "../../shared/prisma";
 import { socketAuth } from "./socketAuth";
 import { ChatServices } from "../../app/modules/Chat/chat.service";
 
-// --- In-memory storage for connected users ---
 interface Presence {
   ws: WebSocket;
   status: "active" | "inactive";
@@ -13,7 +12,6 @@ interface Presence {
 
 const connectedUsers = new Map<string, Presence>();
 
-// --- Initialize WebSocket ---
 export function initializeWebSocket(server: any) {
   const wss = new WebSocketServer({ server, path: "/" });
   console.log("✅ WebSocket server running");
@@ -30,58 +28,60 @@ export function initializeWebSocket(server: any) {
 
       // Authenticate user
       const verifiedUser = await socketAuth(token);
-      const userId = verifiedUser.id;
+      const senderId = verifiedUser.id;
 
-      // Save connection
-      connectedUsers.set(userId, { ws, status: "active", lastSeen: null });
-      console.log(`🟢 User ${userId} connected via WebSocket`);
+      // Save presence
+      connectedUsers.set(senderId, {
+        ws,
+        status: "active",
+        lastSeen: null,
+      });
+
+      console.log(`🟢 User ${senderId} connected`);
 
       ws.send(
         JSON.stringify({
           type: "connected",
-          message: `User ${userId} authenticated & connected`,
+          message: `User ${senderId} authenticated & connected`,
         })
       );
 
-      // ---------------- HANDLE INCOMING MESSAGES ----------------
+      // --------- HANDLE INCOMING MESSAGES ----------
       ws.on("message", async (msg) => {
         try {
           const data = JSON.parse(msg.toString());
-          // console.log("📩 Incoming:", data);
 
-          // ---------------- SEND MESSAGE ----------------
+          // ===== SEND MESSAGE =====
           if (data.type === "sendMessage") {
-            const { senderId, receiverId } = data;
+            const { receiverId } = data;
 
             const chatResponse = await ChatServices.sendMessage(
-              senderId,
+              senderId, // 🔥 FIXED HERE
               receiverId,
               "MESSAGE"
             );
 
-            console.log(chatResponse);
-
-            // Send back to sender
             ws.send(
               JSON.stringify({
+                type: "sendMessage",
                 answer: chatResponse,
                 createdAt: new Date().toISOString(),
               })
             );
           }
 
-          // ---------------- LOAD PREVIOUS MESSAGES ----------------
+          // ===== LOAD MESSAGES =====
           if (data.type === "loadMessages") {
+            const { receiverId } = data;
             const { page = 1, limit = 20 } = data;
-            const skip = (page - 1) * limit;
 
-            const { senderId, receiverId } = data;
+            const skip = (page - 1) * limit;
 
             const [messages, totalCount] = await Promise.all([
               prisma.chat.findMany({
                 where: {
                   senderId: senderId,
-                  receiverId: receiverId,
+                  receiverId,
                 },
                 orderBy: { createdAt: "desc" },
                 skip,
@@ -90,7 +90,7 @@ export function initializeWebSocket(server: any) {
               prisma.chat.count({
                 where: {
                   senderId: senderId,
-                  receiverId: receiverId,
+                  receiverId,
                 },
               }),
             ]);
@@ -102,17 +102,15 @@ export function initializeWebSocket(server: any) {
                 limit,
                 totalCount,
                 totalPages: Math.ceil(totalCount / limit),
-                messages: messages.reverse(), // chronological order
+                messages: messages.reverse(),
               })
             );
           }
 
-          // ---------------- MANUAL DISCONNECT ----------------
+          // ===== MANUAL DISCONNECT =====
           if (data.type === "disconnect") {
-            const presence = connectedUsers.get(userId);
-            if (presence) {
-              presence.ws.close();
-            }
+            const presence = connectedUsers.get(senderId);
+            if (presence) presence.ws.close();
           }
         } catch (error) {
           console.error("❌ Error:", error);
@@ -120,16 +118,15 @@ export function initializeWebSocket(server: any) {
         }
       });
 
-      // ---------------- HANDLE SOCKET CLOSE ----------------
+      // --------- SOCKET CLOSE ----------
       ws.on("close", async () => {
-        const presence = connectedUsers.get(userId);
+        const presence = connectedUsers.get(senderId);
         if (presence) {
-          connectedUsers.delete(userId);
+          connectedUsers.delete(senderId);
           presence.lastSeen = new Date();
 
-          // 🔴 Update user offline status
           await prisma.user.update({
-            where: { id: userId },
+            where: { id: senderId },
             data: {
               isOnline: false,
               lastSeen: presence.lastSeen,
@@ -137,7 +134,7 @@ export function initializeWebSocket(server: any) {
           });
 
           console.log(
-            `🔴 User ${userId} disconnected. Last seen: ${presence.lastSeen}`
+            `🔴 User ${senderId} disconnected. Last seen: ${presence.lastSeen}`
           );
         }
       });

@@ -801,6 +801,8 @@ const getCleanerProfile = async (email: string) => {
       profileImage: true,
       profileCompleted: true,
       fcmToken: true,
+      lastSeen: true,
+      isOnline: true,
       cleaners: {
         select: {
           loacation: true,

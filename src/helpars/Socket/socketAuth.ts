@@ -35,6 +35,7 @@ export const socketAuth = async (token: string) => {
     },
     data: {
       isOnline: true,
+      lastSeen: null,
     },
   });
 
