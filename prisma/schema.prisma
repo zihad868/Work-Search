@@ -30,6 +30,15 @@ enum ServiceCategory {
 }
 
 
+enum CallStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  MISSED
+  ENDED
+}
+
 enum msgType {
   MESSAGE
 }
@@ -64,10 +73,12 @@ model User {
 
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
-  owners          Owner[]
-  cleaners        Cleaner[]
-  receivers       Chat[]   @relation("receiver")
-  sender          Chat[]   @relation("sender")
+  owners                 Owner[]
+  cleaners               Cleaner[]
+  senderMessage          Chat[]   @relation("senderMessage")
+  receiversMessage       Chat[]   @relation("receiverMessage")
+  callsFrom              Call[]  @relation("caller")
+  callsTo                Call[]  @relation("receiver")
 
   @@map("users")
 }
@@ -110,11 +121,26 @@ model Chat {
   msgType             msgType 
   message             String?
 
-  sernder  User @relation("sender",fields: [senderId], references: [id], onDelete: Cascade) 
-  receiver User @relation("receiver",fields: [receiverId], references: [id], onDelete: Cascade) 
+  sernder  User @relation("senderMessage",fields: [senderId], references: [id], onDelete: Cascade) 
+  receiver User @relation("receiverMessage",fields: [receiverId], references: [id], onDelete: Cascade) 
 
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@map("chats")
+}
+
+
+
+model Call {
+  id          String   @id @default(uuid())
+  callId      String
+  callerId    String
+  receiverId  String
+  status      CallStatus @default(PENDING)
+  createdAt   DateTime @default(now())
+  endedAt     DateTime?
+
+  caller   User @relation("caller", fields: [callerId], references: [id])
+  receiver User @relation("receiver", fields: [receiverId], references: [id])
 }
