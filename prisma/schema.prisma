@@ -39,7 +39,7 @@ enum CallStatus {
   ENDED
 }
 
-enum msgType {
+enum ChatType {
   MESSAGE
 }
 
@@ -118,7 +118,7 @@ model Chat {
   id                  String @id @default(cuid())
   senderId            String
   receiverId          String
-  msgType             msgType 
+  chatType             ChatType 
   message             String?
 
   sernder  User @relation("senderMessage",fields: [senderId], references: [id], onDelete: Cascade) 
