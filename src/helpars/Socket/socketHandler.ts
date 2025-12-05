@@ -114,6 +114,27 @@ export function initializeWebSocket(server: any) {
               estimatedWorkTime,
               location
             );
+
+            // Send back to sender (ack)
+            ws.send(
+              JSON.stringify({
+                type: "newOffer",
+                data: response,
+                createdAt: new Date().toISOString(),
+              })
+            );
+
+            // Send to receiver if online
+            const receiverPresence = connectedUsers.get(receiverId);
+            if (receiverPresence) {
+              receiverPresence.ws.send(
+                JSON.stringify({
+                  type: "newOffer",
+                  data: response,
+                  createdAt: new Date().toISOString(),
+                })
+              );
+            }
           }
 
           // ===== LOAD MESSAGES BETWEEN TWO USERS ===== //

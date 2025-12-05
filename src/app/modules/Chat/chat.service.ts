@@ -108,8 +108,6 @@ const sendOffer = async (
   estimatedWorkTime: string,
   location: string
 ) => {
-  console.log("receiverId", receiverId, senderId);
-
   const [user1Id, user2Id] =
     senderId < receiverId ? [senderId, receiverId] : [receiverId, senderId];
 
