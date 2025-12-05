@@ -56,12 +56,14 @@ export function initializeWebSocket(server: any) {
           if (data.type === "sendMessage") {
             const { receiverId, message } = data;
 
+            // Save the message
             const chatResponse = await ChatServices.sendMessage(
               senderId,
               receiverId,
               message
             );
 
+            // Send back to sender (ack)
             ws.send(
               JSON.stringify({
                 type: "sendMessage",
@@ -69,6 +71,20 @@ export function initializeWebSocket(server: any) {
                 createdAt: new Date().toISOString(),
               })
             );
+
+            // Send to receiver if online
+            const receiverPresence = connectedUsers.get(receiverId);
+            if (receiverPresence) {
+              receiverPresence.ws.send(
+                JSON.stringify({
+                  type: "newMessage",
+                  data: chatResponse.message,
+                  chatId: chatResponse.chat.id,
+                  senderId,
+                  createdAt: new Date().toISOString(),
+                })
+              );
+            }
           }
 
           // ===== LOAD MESSAGES BETWEEN TWO USERS =====
