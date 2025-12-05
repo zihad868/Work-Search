@@ -54,13 +54,14 @@ export function initializeWebSocket(server: any) {
 
           // ===== SEND MESSAGE =====
           if (data.type === "sendMessage") {
-            const { receiverId, message } = data;
+            const { receiverId, message, fileUrls } = data;
 
             // Save the message
             const chatResponse = await ChatServices.sendMessage(
               senderId,
               receiverId,
-              message
+              message,
+              fileUrls
             );
 
             // Send back to sender (ack)

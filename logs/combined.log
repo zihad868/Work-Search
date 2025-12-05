@@ -133,3 +133,7 @@
 {"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-05 09:54:00"}
 {"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-05 09:54:10"}
 {"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-05 09:56:04"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/login-email-password","service":"default-service-name","timestamp":"2025-12-05 11:29:00"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-05 11:29:05"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-05 11:30:22"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-05 11:30:32"}

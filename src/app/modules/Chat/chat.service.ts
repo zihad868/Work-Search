@@ -3,7 +3,8 @@ import prisma from "../../../shared/prisma";
 const sendMessage = async (
   senderId: string,
   receiverId: string,
-  message: string
+  message?: string,
+  fileUrls?: string[]
 ) => {
   // Sort IDs to get unique chat for both directions
   const [user1Id, user2Id] =
@@ -31,6 +32,7 @@ const sendMessage = async (
       receiverId,
       chatId: chat.id,
       message,
+      fileUrls,
     },
   });
 
