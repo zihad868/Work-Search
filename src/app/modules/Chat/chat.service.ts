@@ -1,29 +1,32 @@
 import prisma from "../../../shared/prisma";
 
+// --- Reusable Chat Finder/Creator ---
+const getOrCreateChat = async (senderId: string, receiverId: string) => {
+  const [user1Id, user2Id] =
+    senderId < receiverId ? [senderId, receiverId] : [receiverId, senderId];
+
+  // Try to find chat
+  let chat = await prisma.chat.findUnique({
+    where: { user1Id_user2Id: { user1Id, user2Id } },
+  });
+
+  // If no chat, create one
+  if (!chat) {
+    chat = await prisma.chat.create({
+      data: { user1Id, user2Id },
+    });
+  }
+
+  return chat;
+};
+
 const sendMessage = async (
   senderId: string,
   receiverId: string,
   message?: string,
   fileUrls?: string[]
 ) => {
-  // Sort IDs to get unique chat for both directions
-  const [user1Id, user2Id] =
-    senderId < receiverId ? [senderId, receiverId] : [receiverId, senderId];
-
-  // 1. Check if chat already exists
-  let chat = await prisma.chat.findUnique({
-    where: { user1Id_user2Id: { user1Id, user2Id } },
-  });
-
-  // 2. Create chat if it doesn't exist
-  if (!chat) {
-    chat = await prisma.chat.create({
-      data: {
-        user1Id,
-        user2Id,
-      },
-    });
-  }
+  const chat = await getOrCreateChat(senderId, receiverId);
 
   // 3. Insert message linked to the chat
   const newMessage = await prisma.message.create({
@@ -48,49 +51,68 @@ const LoadChat = async (
   page = 1,
   limit = 20
 ) => {
-  // Calculate skip based on page/limit
   const skip = (page - 1) * limit;
 
-  // Normalize pair (important for unique chat)
   const [user1Id, user2Id] =
     senderId < receiverId ? [senderId, receiverId] : [receiverId, senderId];
 
-  // Get chat ID fast
   const chat = await prisma.chat.findUnique({
-    where: {
-      user1Id_user2Id: { user1Id, user2Id },
-    },
+    where: { user1Id_user2Id: { user1Id, user2Id } },
     select: { id: true },
   });
 
-  // If chat not found
-  if (!chat) {
-    return {
-      chatId: null,
-      messages: [],
-      total: 0,
-      page,
-      limit,
-    };
-  }
+  if (!chat) return { chatId: null, items: [], total: 0, page, limit };
 
-  // Load paginated messages
+  // Fetch Messages
   const messages = await prisma.message.findMany({
     where: { chatId: chat.id },
-    orderBy: { createdAt: "desc" }, // For infinite scroll
-    skip,
-    take: limit,
+    select: {
+      id: true,
+      senderId: true,
+      receiverId: true,
+      message: true,
+      fileUrls: true,
+      messageStatus: true,
+      createdAt: true,
+    },
   });
 
-  // Count total messages
-  const total = await prisma.message.count({
+  // Fetch Offers
+  const offers = await prisma.offer.findMany({
     where: { chatId: chat.id },
+    select: {
+      id: true,
+      senderId: true,
+      receiverId: true,
+      title: true,
+      description: true,
+      price: true,
+      scheduledDate: true,
+      scheduledTime: true,
+      estimatedArrival: true,
+      estimatedWorkTime: true,
+      location: true,
+      status: true,
+      createdAt: true,
+    },
   });
+
+  // Add type for frontend
+  const items = [
+    ...messages.map((m) => ({ ...m, type: "message" as const })),
+    ...offers.map((o) => ({ ...o, type: "offer" as const })),
+  ];
+
+  // Sort all items by createdAt DESC
+  items.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
+  // Apply pagination
+  const paginatedItems = items.slice(skip, skip + limit);
 
   return {
     chatId: chat.id,
-    messages,
-    total,
+    items: paginatedItems,
+    total: items.length,
     page,
     limit,
   };
@@ -108,28 +130,7 @@ const sendOffer = async (
   estimatedWorkTime: string,
   location: string
 ) => {
-  const [user1Id, user2Id] =
-    senderId < receiverId ? [senderId, receiverId] : [receiverId, senderId];
-
-  // 1. Check if chat already exists
-  let chat = await prisma.chat.findUnique({
-    where: {
-      user1Id_user2Id: {
-        user1Id,
-        user2Id,
-      },
-    },
-  });
-
-  // 2. Create chat if it doesn't exist
-  if (!chat) {
-    chat = await prisma.chat.create({
-      data: {
-        user1Id,
-        user2Id,
-      },
-    });
-  }
+  const chat = await getOrCreateChat(senderId, receiverId);
 
   const newOffer = await prisma.offer.create({
     data: {
