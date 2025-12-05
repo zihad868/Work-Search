@@ -71,26 +71,21 @@ export function initializeWebSocket(server: any) {
             );
           }
 
-          // ===== LOAD MESSAGES Two user messages =====
+          // ===== LOAD MESSAGES BETWEEN TWO USERS =====
           if (data.type === "loadMessages") {
-            const { receiverId } = data;
-            const { page = 1, limit = 20 } = data;
+            const { receiverId, page = 1, limit = 20 } = data;
 
-            const skip = (page - 1) * limit;
-
-            const messages = await ChatServices.LoadChat(
+            const response = await ChatServices.LoadChat(
               senderId,
               receiverId,
-              skip,
+              page,
               limit
             );
 
             ws.send(
               JSON.stringify({
                 type: "messages",
-                data: messages,
-                page,
-                limit,
+                data: response,
               })
             );
           }

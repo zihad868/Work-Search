@@ -41,29 +41,55 @@ const sendMessage = async (
 const LoadChat = async (
   senderId: string,
   receiverId: string,
-  skip = 0,
-  limit = 10
+  page = 1,
+  limit = 20
 ) => {
-  // Normalize pair (very important for unique chat)
+  // Calculate skip based on page/limit
+  const skip = (page - 1) * limit;
+
+  // Normalize pair (important for unique chat)
   const [user1Id, user2Id] =
     senderId < receiverId ? [senderId, receiverId] : [receiverId, senderId];
 
-  // Get existing chat only
+  // Get chat ID fast
   const chat = await prisma.chat.findUnique({
     where: {
-      user1Id_user2Id: {
-        user1Id,
-        user2Id,
-      },
+      user1Id_user2Id: { user1Id, user2Id },
     },
-    include: {
-      messages: {
-        orderBy: { createdAt: "asc" },
-      },
-    },
+    select: { id: true },
   });
 
-  return chat;
+  // If chat not found
+  if (!chat) {
+    return {
+      chatId: null,
+      messages: [],
+      total: 0,
+      page,
+      limit,
+    };
+  }
+
+  // Load paginated messages
+  const messages = await prisma.message.findMany({
+    where: { chatId: chat.id },
+    orderBy: { createdAt: "desc" }, // For infinite scroll
+    skip,
+    take: limit,
+  });
+
+  // Count total messages
+  const total = await prisma.message.count({
+    where: { chatId: chat.id },
+  });
+
+  return {
+    chatId: chat.id,
+    messages,
+    total,
+    page,
+    limit,
+  };
 };
 
 export const ChatServices = {

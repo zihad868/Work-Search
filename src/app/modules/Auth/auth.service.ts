@@ -108,6 +108,8 @@ const registration = async (payload: IRegisterOwner) => {
         await emailSender("OTP Verification Code", user.email, html);
         return {
           id: user.id,
+          firstName: user.firstName,
+          lastName: user.lastName,
           email: user.email,
           role: user.role,
           profileCompleted: user.profileCompleted,
@@ -137,6 +139,8 @@ const registration = async (payload: IRegisterOwner) => {
         await emailSender("OTP Verification Code", user.email, html);
         return {
           id: user.id,
+          firstName: user.firstName,
+          lastName: user.lastName,
           email: user.email,
           role: user.role,
           profileCompleted: user.profileCompleted,
