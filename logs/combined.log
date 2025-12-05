@@ -138,3 +138,8 @@
 {"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-05 11:30:22"}
 {"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-05 11:30:32"}
 {"level":"info","message":"Incoming request: POST /api/v1/upload/files","service":"default-service-name","timestamp":"2025-12-05 11:59:48"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/login-email-password","service":"default-service-name","timestamp":"2025-12-05 15:40:35"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/registration","service":"default-service-name","timestamp":"2025-12-05 15:40:42"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/auth/verify-otp","service":"default-service-name","timestamp":"2025-12-05 15:41:06"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/login-email-password","service":"default-service-name","timestamp":"2025-12-05 15:41:23"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/login-email-password","service":"default-service-name","timestamp":"2025-12-05 15:42:35"}

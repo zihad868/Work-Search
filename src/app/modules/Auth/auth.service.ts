@@ -603,6 +603,10 @@ const loginUser = async (
       data: {
         accessToken,
         refreshToken,
+        id: userData.id,
+        firstName: userData.firstName,
+        lastName: userData.lastName,
+        email: userData.email,
         role: userData.role,
         profileCompleted: userData.profileCompleted,
         adminApproped: userData.adminApproped,
