@@ -137,3 +137,4 @@
 {"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-05 11:29:05"}
 {"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-05 11:30:22"}
 {"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-05 11:30:32"}
+{"level":"info","message":"Incoming request: POST /api/v1/upload/files","service":"default-service-name","timestamp":"2025-12-05 11:59:48"}

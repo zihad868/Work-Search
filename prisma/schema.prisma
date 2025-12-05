@@ -189,6 +189,8 @@ model Call {
 model Offer {
   id                String       @id @default(cuid())
   chatId            String
+  senderId          String
+  receiverId        String
   title             String
   description       String
   price             Float

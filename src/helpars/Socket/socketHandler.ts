@@ -52,7 +52,7 @@ export function initializeWebSocket(server: any) {
         try {
           const data = JSON.parse(msg.toString());
 
-          // ===== SEND MESSAGE =====
+          // ===== SEND MESSAGE ===== //
           if (data.type === "sendMessage") {
             const { receiverId, message, fileUrls } = data;
 
@@ -88,7 +88,23 @@ export function initializeWebSocket(server: any) {
             }
           }
 
-          // ===== LOAD MESSAGES BETWEEN TWO USERS =====
+          // ===== Create Offer ===== //
+          if (data.type === "createOffer") {
+            const {
+              receiverId,
+              title,
+              description,
+              price,
+              scheduledDate,
+              scheduledTime,
+              estimatedArrival,
+              estimatedWorkTime,
+              location,
+            } = data;
+            const response = "";
+          }
+
+          // ===== LOAD MESSAGES BETWEEN TWO USERS ===== //
           if (data.type === "loadMessages") {
             const { receiverId, page = 1, limit = 20 } = data;
 

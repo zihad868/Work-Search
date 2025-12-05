@@ -96,6 +96,8 @@ const LoadChat = async (
   };
 };
 
+const sendOffer = async () => {};
+
 export const ChatServices = {
   sendMessage,
   LoadChat,
