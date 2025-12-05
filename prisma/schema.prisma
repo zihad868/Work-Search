@@ -39,13 +39,6 @@ enum CallStatus {
   ENDED
 }
 
-enum ChatType {
-  MESSAGE
-  CALL
-  IMAGE
-  DOCUMENT
-  OFFER
-}
 
 enum MessageStatus {
   SENT
@@ -94,16 +87,9 @@ model User {
   cleaners               Cleaner[]
 
   // For chats
-  senderMessage          Chat[]   @relation("senderMessage")
-  receiversMessage       Chat[]   @relation("receiverMessage")
+  User1Chats          Chat[]   @relation("User1Chats")
+  User2Chats          Chat[]   @relation("User2Chats")
   
-  // For calls
-  callsFrom              Call[]  @relation("caller")
-  callsTo                Call[]  @relation("receiver")
-
-  // For offers
-  offersSent             Offer[]  @relation("OffersSent")
-  offersReceived         Offer[]  @relation("OffersReceived")
 
   @@map("users")
 }
@@ -140,70 +126,79 @@ model Cleaner {
 
 
 model Chat {
-  id                  String @id @default(cuid())
-  senderId            String
-  receiverId          String
-  chatType            ChatType 
-  message             String?
-  messageStatus       MessageStatus @default(SENT) 
+  id          String   @id @default(cuid())
+  
+  user1Id     String
+  user2Id     String
 
-  // For offer messages
-  offerId             String?      // Link to Offer model
-  offer               Offer?       @relation(fields: [offerId], references: [id])
+  user1       User     @relation("User1Chats", fields: [user1Id], references: [id], onDelete: Cascade)
+  user2       User     @relation("User2Chats", fields: [user2Id], references: [id], onDelete: Cascade)
 
-  // 
-  fileUrls            String[]      // For images, videos, audio, documents
-  fileName            String?      // Original file name
-  fileSize            Int?         // File size in bytes
-  fileMimeType        String?      // image/jpeg, video/mp4, audio/mpeg
+  messages    Message[]
+  calls       Call[]
+  offers      Offer[]
 
-  sernder  User @relation("senderMessage",fields: [senderId], references: [id], onDelete: Cascade) 
-  receiver User @relation("receiverMessage",fields: [receiverId], references: [id], onDelete: Cascade) 
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
+  // Enforce ONE chat per user pair
+  @@unique([user1Id, user2Id])
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
   @@map("chats")
 }
 
 
-model Call {
-  id          String   @id @default(uuid())
-  callerId    String
-  receiverId  String
-  status      CallStatus @default(PENDING)
-  createdAt   DateTime @default(now())
-  endedAt     DateTime?
+model Message {
+  id            String         @id @default(uuid())
+  chatId        String
+  message       String?
+  messageStatus MessageStatus  @default(SENT)
 
-  caller   User @relation("caller", fields: [callerId], references: [id])
-  receiver User @relation("receiver", fields: [receiverId], references: [id])
+  // File metadata
+  fileUrls      String[]       // list of uploaded files
+  fileName      String?
+  fileSize      Int?
+  fileMimeType  String?
+
+  chat          Chat           @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime       @default(now())
+
+  @@map("messages")
 }
 
+model Call {
+  id        String      @id @default(uuid())
+  chatId    String
+  status    CallStatus  @default(PENDING)
+
+  chat      Chat        @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime    @default(now())
+  endedAt   DateTime?
+
+  @@map("calls")
+}
 
 model Offer {
-  id                  String      @id @default(cuid())
-  senderId            String      // Cleaner sending offer
-  receiverId          String      // Owner receiving offer
-  
-  title               String
-  description         String  
-  price               Float
-  
-  scheduledDate       String
-  scheduledTime       String
-  estimatedArrival    String
-  estimatedWorkTime   String
-  location            String
-  
-  status              OfferStatus @default(PENDING)
-  
-  sender              User        @relation("OffersSent", fields: [senderId], references: [id])
-  receiver            User        @relation("OffersReceived", fields: [receiverId], references: [id])
-  
-  chats               Chat[]      // Link to chat messages
-  
-  createdAt           DateTime    @default(now())
-  updatedAt           DateTime    @updatedAt
-  
+  id                String       @id @default(cuid())
+  chatId            String
+  title             String
+  description       String
+  price             Float
+
+  scheduledDate     String
+  scheduledTime     String
+  estimatedArrival  String
+  estimatedWorkTime String
+  location          String
+
+  status            OfferStatus  @default(PENDING)
+
+  chat              Chat         @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
   @@map("offers")
 }

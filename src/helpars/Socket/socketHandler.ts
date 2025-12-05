@@ -4,7 +4,6 @@ import prisma from "../../shared/prisma";
 import { socketAuth } from "./socketAuth";
 import { ChatServices } from "../../app/modules/Chat/chat.service";
 import { NotificationService } from "../../app/modules/Notification/notification.servive";
-import { ChatType } from "@prisma/client";
 
 interface Presence {
   ws: WebSocket;
@@ -60,90 +59,53 @@ export function initializeWebSocket(server: any) {
             const chatResponse = await ChatServices.sendMessage(
               senderId,
               receiverId,
-              ChatType.MESSAGE,
               message
             );
 
             ws.send(
               JSON.stringify({
                 type: "sendMessage",
-                answer: chatResponse,
+                data: chatResponse,
                 createdAt: new Date().toISOString(),
               })
             );
           }
 
-          // ===== LOAD MESSAGES =====
+          // ===== LOAD MESSAGES Two user messages =====
           if (data.type === "loadMessages") {
             const { receiverId } = data;
             const { page = 1, limit = 20 } = data;
 
             const skip = (page - 1) * limit;
 
-            const [messages, totalCount] = await Promise.all([
-              prisma.chat.findMany({
-                where: {
-                  senderId: senderId,
-                  receiverId,
-                },
-                orderBy: { createdAt: "desc" },
-                skip,
-                take: limit,
-              }),
-              prisma.chat.count({
-                where: {
-                  senderId: senderId,
-                  receiverId,
-                },
-              }),
-            ]);
+            // const [messages, totalCount] = await Promise.all([
+            //   prisma.chat.findMany({
+            //     where: {
+            //       senderId: senderId,
+            //       receiverId,
+            //     },
+            //     orderBy: { createdAt: "desc" },
+            //     skip,
+            //     take: limit,
+            //   }),
+            //   prisma.chat.count({
+            //     where: {
+            //       senderId: senderId,
+            //       receiverId,
+            //     },
+            //   }),
+            // ]);
 
-            ws.send(
-              JSON.stringify({
-                type: "loadMessages",
-                page,
-                limit,
-                totalCount,
-                totalPages: Math.ceil(totalCount / limit),
-                messages: messages.reverse(),
-              })
-            );
-          }
-
-          // ===== Create Call ===== //
-          if (data.type === "createCall") {
-            const { receiverId } = data;
-            const call = await prisma.call.create({
-              data: {
-                callerId: senderId,
-                receiverId: receiverId,
-              },
-            });
-
-            ws.send(
-              JSON.stringify({
-                type: "createCall",
-                answer: call,
-                createdAt: new Date().toISOString(),
-              })
-            );
-
-            const callReceiver = await prisma.user.findUnique({
-              where: {
-                id: receiverId,
-              },
-            });
-
-            // Call Reviver Send Notification
-            if (callReceiver?.fcmToken) {
-              await NotificationService.CreateCallNotification(
-                call.id,
-                verifiedUser.name,
-                "CALL_ALERT",
-                receiverId,
-                callReceiver.fcmToken
-              );
-            }
+            // ws.send(
+            //   JSON.stringify({
+            //     type: "loadMessages",
+            //     page,
+            //     limit,
+            //     totalCount,
+            //     totalPages: Math.ceil(totalCount / limit),
+            //     messages: messages.reverse(),
+            //   })
+            // );
           }
 
           // ===== MANUAL DISCONNECT ===== //
