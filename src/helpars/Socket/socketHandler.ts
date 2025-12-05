@@ -91,7 +91,6 @@ export function initializeWebSocket(server: any) {
           // ===== Create Offer ===== //
           if (data.type === "createOffer") {
             const {
-              senderId,
               receiverId,
               title,
               description,
@@ -102,7 +101,19 @@ export function initializeWebSocket(server: any) {
               estimatedWorkTime,
               location,
             } = data;
-            const response = "";
+
+            const response = await ChatServices.sendOffer(
+              senderId,
+              receiverId,
+              title,
+              description,
+              price,
+              scheduledDate,
+              scheduledTime,
+              estimatedArrival,
+              estimatedWorkTime,
+              location
+            );
           }
 
           // ===== LOAD MESSAGES BETWEEN TWO USERS ===== //

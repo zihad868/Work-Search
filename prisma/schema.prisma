@@ -208,8 +208,8 @@ model Offer {
   status            OfferStatus  @default(PENDING)
 
   chat              Chat         @relation(fields: [chatId], references: [id], onDelete: Cascade)
-  sender            User           @relation("sendeOffer", fields: [senderId], references: [id], onDelete: Cascade)
-  receiver           User           @relation("receiverOffer", fields: [receiverId], references: [id], onDelete: Cascade)
+  sender            User          @relation("sendeOffer", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver          User          @relation("receiverOffer", fields: [receiverId], references: [id], onDelete: Cascade)
 
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
