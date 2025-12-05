@@ -38,6 +38,35 @@ const sendMessage = async (
   };
 };
 
+const LoadChat = async (
+  senderId: string,
+  receiverId: string,
+  skip = 0,
+  limit = 10
+) => {
+  // Normalize pair (very important for unique chat)
+  const [user1Id, user2Id] =
+    senderId < receiverId ? [senderId, receiverId] : [receiverId, senderId];
+
+  // Get existing chat only
+  const chat = await prisma.chat.findUnique({
+    where: {
+      user1Id_user2Id: {
+        user1Id,
+        user2Id,
+      },
+    },
+    include: {
+      messages: {
+        orderBy: { createdAt: "asc" },
+      },
+    },
+  });
+
+  return chat;
+};
+
 export const ChatServices = {
   sendMessage,
+  LoadChat,
 };

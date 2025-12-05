@@ -78,34 +78,21 @@ export function initializeWebSocket(server: any) {
 
             const skip = (page - 1) * limit;
 
-            // const [messages, totalCount] = await Promise.all([
-            //   prisma.chat.findMany({
-            //     where: {
-            //       senderId: senderId,
-            //       receiverId,
-            //     },
-            //     orderBy: { createdAt: "desc" },
-            //     skip,
-            //     take: limit,
-            //   }),
-            //   prisma.chat.count({
-            //     where: {
-            //       senderId: senderId,
-            //       receiverId,
-            //     },
-            //   }),
-            // ]);
+            const messages = await ChatServices.LoadChat(
+              senderId,
+              receiverId,
+              skip,
+              limit
+            );
 
-            // ws.send(
-            //   JSON.stringify({
-            //     type: "loadMessages",
-            //     page,
-            //     limit,
-            //     totalCount,
-            //     totalPages: Math.ceil(totalCount / limit),
-            //     messages: messages.reverse(),
-            //   })
-            // );
+            ws.send(
+              JSON.stringify({
+                type: "messages",
+                data: messages,
+                page,
+                limit,
+              })
+            );
           }
 
           // ===== MANUAL DISCONNECT ===== //
