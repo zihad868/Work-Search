@@ -87,9 +87,14 @@ model User {
   cleaners               Cleaner[]
 
   // For chats
-  User1Chats          Chat[]   @relation("User1Chats")
-  User2Chats          Chat[]   @relation("User2Chats")
-  
+  user1Chats          Chat[]   @relation("User1Chats")
+  user2Chats          Chat[]   @relation("User2Chats")
+
+  // Message  
+  senderMessages   Message[] @relation("senderMessages")
+  receiverMessages Message[] @relation("receiverMessages")
+
+
 
   @@map("users")
 }
@@ -151,16 +156,17 @@ model Chat {
 model Message {
   id            String         @id @default(uuid())
   chatId        String
+  senderId      String
+  receiverId    String
   message       String?
   messageStatus MessageStatus  @default(SENT)
 
   // File metadata
   fileUrls      String[]       // list of uploaded files
-  fileName      String?
-  fileSize      Int?
-  fileMimeType  String?
 
   chat          Chat           @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  sender        User           @relation("senderMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver      User           @relation("receiverMessages", fields: [receiverId], references: [id], onDelete: Cascade)
 
   createdAt     DateTime       @default(now())
 

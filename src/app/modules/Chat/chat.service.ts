@@ -27,6 +27,8 @@ const sendMessage = async (
   // 3. Insert message linked to the chat
   const newMessage = await prisma.message.create({
     data: {
+      senderId,
+      receiverId,
       chatId: chat.id,
       message,
     },

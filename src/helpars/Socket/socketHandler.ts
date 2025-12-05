@@ -78,7 +78,7 @@ export function initializeWebSocket(server: any) {
               receiverPresence.ws.send(
                 JSON.stringify({
                   type: "newMessage",
-                  data: chatResponse.message,
+                  data: chatResponse,
                   chatId: chatResponse.chat.id,
                   senderId,
                   createdAt: new Date().toISOString(),
