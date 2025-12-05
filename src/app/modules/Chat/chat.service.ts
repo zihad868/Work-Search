@@ -1,16 +1,18 @@
-import { msgType } from "@prisma/client";
+import { ChatType } from "@prisma/client";
 import prisma from "../../../shared/prisma";
 
 const sendMessage = async (
   senderId: string,
   receiverId: string,
-  msgType: msgType
+  chatType: ChatType,
+  message: string
 ) => {
   const chat = await prisma.chat.create({
     data: {
       senderId,
       receiverId,
-      msgType: msgType,
+      chatType: chatType,
+      message: message,
     },
   });
   return chat;

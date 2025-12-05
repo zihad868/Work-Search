@@ -4,6 +4,7 @@ import prisma from "../../shared/prisma";
 import { socketAuth } from "./socketAuth";
 import { ChatServices } from "../../app/modules/Chat/chat.service";
 import { NotificationService } from "../../app/modules/Notification/notification.servive";
+import { ChatType } from "@prisma/client";
 
 interface Presence {
   ws: WebSocket;
@@ -54,12 +55,13 @@ export function initializeWebSocket(server: any) {
 
           // ===== SEND MESSAGE =====
           if (data.type === "sendMessage") {
-            const { receiverId } = data;
+            const { receiverId, message } = data;
 
             const chatResponse = await ChatServices.sendMessage(
-              senderId, // 🔥 FIXED HERE
+              senderId,
               receiverId,
-              "MESSAGE"
+              ChatType.MESSAGE,
+              message
             );
 
             ws.send(
