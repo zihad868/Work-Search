@@ -96,7 +96,36 @@ const LoadChat = async (
   };
 };
 
-const sendOffer = async () => {};
+const sendOffer = async (
+  senderId: string,
+  receiverId: string,
+  title: string,
+  description: string,
+  price: string,
+  scheduledDate: string,
+  scheduledTime: string,
+  estimatedArrival: string,
+  estimatedWorkTime: string,
+  location: string
+) => {
+  const [user1Id, user2Id] =
+    senderId < receiverId ? [senderId, receiverId] : [receiverId, senderId];
+
+  // 1. Check if chat already exists
+  let chat = await prisma.chat.findUnique({
+    where: { user1Id_user2Id: { user1Id, user2Id } },
+  });
+
+  // 2. Create chat if it doesn't exist
+  if (!chat) {
+    chat = await prisma.chat.create({
+      data: {
+        user1Id,
+        user2Id,
+      },
+    });
+  }
+};
 
 export const ChatServices = {
   sendMessage,

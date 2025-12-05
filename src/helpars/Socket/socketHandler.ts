@@ -91,6 +91,7 @@ export function initializeWebSocket(server: any) {
           // ===== Create Offer ===== //
           if (data.type === "createOffer") {
             const {
+              senderId,
               receiverId,
               title,
               description,
