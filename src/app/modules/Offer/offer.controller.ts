@@ -9,7 +9,7 @@ import httpStatus from "http-status";
 const CleanerOffer = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user.id;
   const options = pick(req.query, paginationFields);
-  const filters = pick(req.query, ["searchTerm"]);
+  const filters = pick(req.query, ["searchTerm", "status"]);
 
   const result = await OfferService.CleanerOffer(userId, filters, options);
 
@@ -25,7 +25,7 @@ const CleanerOffer = catchAsync(async (req: Request, res: Response) => {
 const OwnerOffer = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user.id;
   const options = pick(req.query, paginationFields);
-  const filters = pick(req.query, ["searchTerm"]);
+  const filters = pick(req.query, ["searchTerm", "status"]);
 
   const result = await OfferService.OwnerOffer(userId, filters, options);
 

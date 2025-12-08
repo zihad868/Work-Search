@@ -48,8 +48,9 @@ enum MessageStatus {
 
 enum OfferStatus {
   PENDING
-  ACCEPTED
-  REJECTED
+  ACTIVE
+  COMPLETED
+  CANCELLED
 }
 
 model User {

@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { OfferStatus, Prisma } from "@prisma/client";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import prisma from "../../../shared/prisma";
 import { paginationHelpers } from "../../../utils/paginationHelper";
@@ -7,6 +7,7 @@ const CleanerOffer = async (
   userId: string,
   filters: {
     searchTerm?: string;
+    status?: OfferStatus;
   },
   options: IPaginationOptions
 ) => {
@@ -22,6 +23,12 @@ const CleanerOffer = async (
         { title: { contains: searchTerm, mode: "insensitive" } },
         { description: { contains: searchTerm, mode: "insensitive" } },
       ],
+    });
+  }
+
+  if (filters.status) {
+    andConditions.push({
+      status: filters.status,
     });
   }
 
@@ -62,6 +69,7 @@ const OwnerOffer = async (
   userId: string,
   filters: {
     searchTerm?: string;
+    status?: OfferStatus;
   },
   options: IPaginationOptions
 ) => {
@@ -77,6 +85,13 @@ const OwnerOffer = async (
         { title: { contains: searchTerm, mode: "insensitive" } },
         { description: { contains: searchTerm, mode: "insensitive" } },
       ],
+    });
+  }
+
+  // If status
+  if (filters.status) {
+    andConditions.push({
+      status: filters.status,
     });
   }
 
