@@ -5,6 +5,8 @@ import { OfferService } from "./offer.service";
 import { paginationFields } from "../../../constants/pagination";
 import sendResponse from "../../../shared/sendResponse";
 import httpStatus from "http-status";
+import ApiError from "../../../errors/ApiErrors";
+import { fileUploadToS3 } from "../../../helpars/s3Bucket/fileUploadToS3";
 
 const CleanerOffer = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user.id;
@@ -38,7 +40,77 @@ const OwnerOffer = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const WorkBeforeUploadImage = catchAsync(
+  async (req: Request, res: Response) => {
+    const id = req.params.id;
+
+    if (!req.files || !("files" in req.files)) {
+      throw new ApiError(httpStatus.BAD_REQUEST, "Files are missing");
+    }
+
+    const files = req.files as Record<string, Express.Multer.File[]>;
+
+    const urls: string[] = [];
+
+    for (const file of files.files) {
+      const uploaded = await fileUploadToS3(
+        "offer",
+        "work-before",
+        file.originalname,
+        file.mimetype,
+        file.path
+      );
+
+      urls.push(uploaded);
+    }
+
+    const result = await OfferService.WorkBeforeUploadImage(id, urls);
+
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Successfully start work",
+      data: result,
+    });
+  }
+);
+
+const WorkAfterUploadImage = catchAsync(async (req: Request, res: Response) => {
+  const id = req.params.id;
+
+  if (!req.files || !("files" in req.files)) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Files are missing");
+  }
+
+  const files = req.files as Record<string, Express.Multer.File[]>;
+
+  const urls: string[] = [];
+
+  for (const file of files.files) {
+    const uploaded = await fileUploadToS3(
+      "offer",
+      "work-before",
+      file.originalname,
+      file.mimetype,
+      file.path
+    );
+
+    urls.push(uploaded);
+  }
+
+  const result = await OfferService.WorkAfterUploadImage(id, urls);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Successfully finished work",
+    data: result,
+  });
+});
+
 export const OfferController = {
   CleanerOffer,
   OwnerOffer,
+  WorkBeforeUploadImage,
+  WorkAfterUploadImage,
 };

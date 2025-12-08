@@ -2,6 +2,8 @@ import { OfferStatus, Prisma } from "@prisma/client";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import prisma from "../../../shared/prisma";
 import { paginationHelpers } from "../../../utils/paginationHelper";
+import ApiError from "../../../errors/ApiErrors";
+import httpStatus from "http-status";
 
 const CleanerOffer = async (
   userId: string,
@@ -128,7 +130,66 @@ const OwnerOffer = async (
   };
 };
 
+const WorkBeforeUploadImage = async (id: string, workBefore: string[]) => {
+  const offer = await prisma.offer.findUnique({
+    where: {
+      id: id,
+    },
+  });
+
+  if (!offer) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Offer not found");
+  }
+
+  if (offer.workStarted === true) {
+    return { message: "You have already started the work" };
+  }
+
+  const work = await prisma.offer.update({
+    where: {
+      id: offer.id,
+    },
+    data: {
+      beforeWorkPhoto: workBefore,
+      workStarted: true,
+    },
+  });
+
+  return { work };
+};
+
+const WorkAfterUploadImage = async (id: string, workAfter: string[]) => {
+  const offer = await prisma.offer.findUnique({
+    where: {
+      id: id,
+    },
+  });
+
+  if (!offer) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Offer not found");
+  }
+
+  if (offer.workFinished === true) {
+    return { message: "You have already finished the work" };
+  }
+
+  const work = await prisma.offer.update({
+    where: {
+      id: offer.id,
+    },
+    data: {
+      afterWorkPhoto: workAfter,
+      status: OfferStatus.COMPLETED,
+      workFinished: true,
+    },
+  });
+
+  return { work };
+};
+
 export const OfferService = {
   CleanerOffer,
   OwnerOffer,
+  WorkBeforeUploadImage,
+  WorkAfterUploadImage,
 };

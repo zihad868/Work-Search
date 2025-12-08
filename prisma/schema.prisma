@@ -208,6 +208,8 @@ model Offer {
 
   beforeWorkPhoto  String[]
   afterWorkPhoto   String[]
+  workStarted      Boolean @default(false)
+  workFinished     Boolean @default(false)
 
   status            OfferStatus  @default(PENDING)
 
