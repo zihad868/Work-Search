@@ -206,6 +206,9 @@ model Offer {
   estimatedWorkTime String
   location          String
 
+  beforeWorkPhoto  String[]
+  afterWorkPhoto   String[]
+
   status            OfferStatus  @default(PENDING)
 
   chat              Chat         @relation(fields: [chatId], references: [id], onDelete: Cascade)
