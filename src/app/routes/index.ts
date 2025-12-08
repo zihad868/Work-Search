@@ -5,6 +5,7 @@ import { AdminRoutes } from "../modules/Admin/admin.routes";
 import { CleanerRoutes } from "../modules/Cleaner/cleaner.routes";
 import { UploadRoutes } from "../modules/uploadFile/upload.routes";
 import { OfferRoutes } from "../modules/Offer/offer.routes";
+import { OwnerRoutes } from "../modules/Owner/owner.routes";
 
 const router = express.Router();
 
@@ -26,8 +27,12 @@ const moduleRoutes = [
     route: OfferRoutes,
   },
   {
-    path: "/upload",
-    route: UploadRoutes,
+    path: "/offer",
+    route: OfferRoutes,
+  },
+  {
+    path: "/owner",
+    route: OwnerRoutes,
   },
 ];
 
