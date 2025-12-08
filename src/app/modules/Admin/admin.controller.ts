@@ -36,7 +36,22 @@ const updateStatus = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const AdminApproped = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.params.id;
+  const status = req.body.status;
+
+  const result = await AdminService.AdminApproped(userId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "User status updated successfully",
+    data: result,
+  });
+});
+
 export const AdminController = {
   allUsers,
   updateStatus,
+  AdminApproped,
 };

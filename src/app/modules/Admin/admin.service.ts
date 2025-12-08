@@ -112,7 +112,29 @@ const updateStatus = async (userId: string, status: UserStatus) => {
   };
 };
 
+const AdminApproped = async (userId: string) => {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+  }
+
+  await prisma.user.update({
+    where: {
+      id: user.id,
+    },
+    data: {
+      adminApproped: true,
+    },
+  });
+
+  return { message: "User status updated successfully" };
+};
+
 export const AdminService = {
   allUsers,
   updateStatus,
+  AdminApproped,
 };

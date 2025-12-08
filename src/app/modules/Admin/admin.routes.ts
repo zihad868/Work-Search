@@ -8,12 +8,18 @@ const router = express.Router();
 
 const singleUpload = upload.single("image");
 
+router.get("/get-users", AdminController.allUsers);
+
 router.patch(
   "/update-status/:id",
   auth(UserRole.ADMIN),
   AdminController.updateStatus
 );
 
-router.get("/get-users", AdminController.allUsers);
+router.patch(
+  "/approved/:id",
+  // auth(UserRole.ADMIN),
+  AdminController.AdminApproped
+);
 
 export const AdminRoutes = router;
