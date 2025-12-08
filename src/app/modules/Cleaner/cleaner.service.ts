@@ -1,4 +1,4 @@
-import { UserRole } from "@prisma/client";
+import { OfferStatus, UserRole } from "@prisma/client";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 import prisma from "../../../shared/prisma";
@@ -81,6 +81,42 @@ const getCleaner = async (
   };
 };
 
+const CleanerStats = async (userId: string) => {
+  const totalOrder = await prisma.offer.count({
+    where: {
+      senderId: userId,
+    },
+  });
+  const activeOrder = await prisma.offer.count({
+    where: {
+      senderId: userId,
+      status: OfferStatus.ACTIVE,
+    },
+  });
+
+  const completedOrder = await prisma.offer.count({
+    where: {
+      senderId: userId,
+      status: OfferStatus.COMPLETED,
+    },
+  });
+
+  const cancelledOrder = await prisma.offer.count({
+    where: {
+      senderId: userId,
+      status: OfferStatus.CANCELLED,
+    },
+  });
+
+  return {
+    totalOrder,
+    activeOrder,
+    completedOrder,
+    cancelledOrder,
+  };
+};
+
 export const CleanerService = {
   getCleaner,
+  CleanerStats,
 };

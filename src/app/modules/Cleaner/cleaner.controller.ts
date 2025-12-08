@@ -21,6 +21,20 @@ const getCleaner = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const CleanerStats = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+
+  const result = await CleanerService.CleanerStats(userId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Retrive cleaner stats successfully",
+    data: result,
+  });
+});
+
 export const CleanerController = {
   getCleaner,
+  CleanerStats,
 };

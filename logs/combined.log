@@ -188,3 +188,15 @@
 {"level":"info","message":"Incoming request: GET /api/v1/offer/cleaner-offer?status=PENDING","service":"default-service-name","timestamp":"2025-12-08 12:09:38"}
 {"level":"info","message":"Incoming request: GET /api/v1/offer/cleaner-offer?status=ACTIVE","service":"default-service-name","timestamp":"2025-12-08 12:09:59"}
 {"level":"info","message":"Incoming request: GET /api/v1/offer/cleaner-offer?status=ACTIVE","service":"default-service-name","timestamp":"2025-12-08 12:10:25"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/owner-offer?status=ACTIVE","service":"default-service-name","timestamp":"2025-12-08 12:12:40"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/owner-offer","service":"default-service-name","timestamp":"2025-12-08 12:12:45"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-08 12:13:00"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/owner-offer","service":"default-service-name","timestamp":"2025-12-08 12:13:05"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/owner-offer","service":"default-service-name","timestamp":"2025-12-08 12:13:27"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/owner-offer?status=ACTIVE","service":"default-service-name","timestamp":"2025-12-08 12:13:35"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/owner-offer","service":"default-service-name","timestamp":"2025-12-08 12:13:41"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/cleaner-stats","service":"default-service-name","timestamp":"2025-12-08 12:21:44"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/cleaner-stats","service":"default-service-name","timestamp":"2025-12-08 12:23:07"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/cleaner-stats","service":"default-service-name","timestamp":"2025-12-08 12:23:37"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/cleaner-stats","service":"default-service-name","timestamp":"2025-12-08 12:24:21"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/cleaner-stats","service":"default-service-name","timestamp":"2025-12-08 12:24:32"}
