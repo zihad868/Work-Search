@@ -226,3 +226,15 @@
 {"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-08 17:14:29"}
 {"level":"info","message":"Incoming request: POST /api/v1/owner/create-rating","service":"default-service-name","timestamp":"2025-12-08 17:14:40"}
 {"level":"info","message":"Incoming request: POST /api/v1/owner/create-rating","service":"default-service-name","timestamp":"2025-12-08 17:14:44"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/owner-profile","service":"default-service-name","timestamp":"2025-12-09 11:44:31"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-09 11:44:42"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-09 11:44:49"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/offer/work-before/cmiws0ru00003tckwm64d4sdo","service":"default-service-name","timestamp":"2025-12-09 11:58:32"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-09 11:59:04"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/offer/work-before/cmiws0ru00003tckwm64d4sdo","service":"default-service-name","timestamp":"2025-12-09 11:59:07"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/offer/work-before/cmiws0ru00003tckwm64d4sdo","service":"default-service-name","timestamp":"2025-12-09 11:59:27"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/offer/work-before/cmiws0ru00003tckwm64d4sdo","service":"default-service-name","timestamp":"2025-12-09 11:59:49"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/offer/work-before/cmiws0ru00003tckwm64d4sdo","service":"default-service-name","timestamp":"2025-12-09 12:00:30"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/offer/work-before/cmiws0ru00003tckwm64d4sdo","service":"default-service-name","timestamp":"2025-12-09 12:01:27"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/offer/work-before/cmiws0ru00003tckwm64d4sdo","service":"default-service-name","timestamp":"2025-12-10 15:07:25"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/offer/work-before/cmiws0ru00003tckwm64d4sdo","service":"default-service-name","timestamp":"2025-12-10 15:08:17"}

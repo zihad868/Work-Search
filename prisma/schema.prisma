@@ -43,7 +43,6 @@ enum CallStatus {
 enum MessageStatus {
   SENT
   DELIVERED
-  READ
 }
 
 enum OfferStatus {
@@ -51,6 +50,13 @@ enum OfferStatus {
   ACTIVE
   COMPLETED
   CANCELLED
+}
+
+
+enum MessageType {
+  TEXT
+  START_JOB
+  COMPLETE_JOB
 }
 
 model User {
@@ -167,6 +173,7 @@ model Message {
   senderId      String
   receiverId    String
   message       String?
+  messageType   MessageType    @default(TEXT)
   messageStatus MessageStatus  @default(SENT)
 
   // File metadata

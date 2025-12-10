@@ -4,6 +4,7 @@ import prisma from "../../../shared/prisma";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 import ApiError from "../../../errors/ApiErrors";
 import httpStatus from "http-status";
+import { socketInstance } from "../../../helpars/Socket/socketHandler";
 
 const CleanerOffer = async (
   userId: string,
@@ -141,9 +142,26 @@ const WorkBeforeUploadImage = async (id: string, workBefore: string[]) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Offer not found");
   }
 
-  if (offer.workStarted === true) {
-    return { message: "You have already started the work" };
+  // if (offer.workStarted === true) {
+  //   return { message: "You have already started the work" };
+  // }
+
+  const cleaner = await prisma.user.findUnique({
+    where: {
+      id: offer.senderId,
+    },
+  });
+
+  if (!cleaner) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Cleaner not found");
   }
+
+  if (!cleaner.accessToken) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Cleaner not found");
+  }
+
+  // Socket connection
+  // socketInstance(cleaner.accessToken);
 
   const work = await prisma.offer.update({
     where: {
@@ -179,7 +197,7 @@ const WorkAfterUploadImage = async (id: string, workAfter: string[]) => {
     },
     data: {
       afterWorkPhoto: workAfter,
-      status: OfferStatus.COMPLETED,
+      // status: OfferStatus.COMPLETED,
       workFinished: true,
     },
   });

@@ -194,3 +194,7 @@ export function initializeWebSocket(server: any) {
     }
   });
 }
+
+export const socketInstance = (server: any) => {
+  initializeWebSocket(server);
+};
