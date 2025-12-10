@@ -11,7 +11,7 @@ interface Presence {
   lastSeen: Date | null;
 }
 
-const connectedUsers = new Map<string, Presence>();
+export const connectedUsers = new Map<string, Presence>();
 
 export function initializeWebSocket(server: any) {
   const wss = new WebSocketServer({ server, path: "/" });
@@ -194,7 +194,3 @@ export function initializeWebSocket(server: any) {
     }
   });
 }
-
-export const socketInstance = (server: any) => {
-  initializeWebSocket(server);
-};

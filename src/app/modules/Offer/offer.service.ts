@@ -1,10 +1,10 @@
-import { OfferStatus, Prisma } from "@prisma/client";
+import { OfferStatus, Prisma, MessageType } from "@prisma/client";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import prisma from "../../../shared/prisma";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 import ApiError from "../../../errors/ApiErrors";
 import httpStatus from "http-status";
-import { socketInstance } from "../../../helpars/Socket/socketHandler";
+import { sendSocketNotification } from "../../../helpars/Socket/socketHelper";
 
 const CleanerOffer = async (
   userId: string,
@@ -160,9 +160,7 @@ const WorkBeforeUploadImage = async (id: string, workBefore: string[]) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Cleaner not found");
   }
 
-  // Socket connection
-  // socketInstance(cleaner.accessToken);
-
+  // Update the offer with before work photos
   const work = await prisma.offer.update({
     where: {
       id: offer.id,
@@ -172,6 +170,23 @@ const WorkBeforeUploadImage = async (id: string, workBefore: string[]) => {
       workStarted: true,
     },
   });
+
+  // Send START_JOB notification via WebSocket
+  try {
+    await sendSocketNotification(
+      offer.chatId,
+      offer.senderId, // cleaner (sender)
+      offer.receiverId, // owner (receiver)
+      MessageType.START_JOB,
+      "The cleaner has started the job and uploaded before-work images."
+    );
+    
+    console.log(`✅ START_JOB notification sent for offer ${offer.id}`);
+  } catch (error) {
+    console.error("❌ Error sending START_JOB notification:", error);
+    // Don't throw error here, the work is already saved
+    // Just log the error and continue
+  }
 
   return { work };
 };
@@ -201,6 +216,23 @@ const WorkAfterUploadImage = async (id: string, workAfter: string[]) => {
       workFinished: true,
     },
   });
+
+  // Send COMPLETE_JOB notification via WebSocket
+  try {
+    await sendSocketNotification(
+      offer.chatId,
+      offer.senderId, // cleaner (sender)
+      offer.receiverId, // owner (receiver)
+      MessageType.COMPLETE_JOB,
+      "The cleaner has completed the job and uploaded after-work images."
+    );
+    
+    console.log(`✅ COMPLETE_JOB notification sent for offer ${offer.id}`);
+  } catch (error) {
+    console.error("❌ Error sending COMPLETE_JOB notification:", error);
+    // Don't throw error here, the work is already saved
+    // Just log the error and continue
+  }
 
   return { work };
 };
