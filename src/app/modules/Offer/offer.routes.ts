@@ -30,4 +30,11 @@ router.patch(
   OfferController.WorkAfterUploadImage
 );
 
+
+router.patch(
+  "/owner-offer-cancel/:id",
+  auth(UserRole.OWNER),
+  OfferController.OwnerOfferCancel
+);
+
 export const OfferRoutes = router;

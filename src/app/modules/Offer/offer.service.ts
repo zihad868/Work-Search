@@ -131,7 +131,7 @@ const OwnerOffer = async (
   };
 };
 
-const WorkBeforeUploadImage = async (id: string, workBefore: string[]) => {
+const WorkBeforeUploadImage = async (id: string, cleanerId: string, workBefore: string[]) => {
   const offer = await prisma.offer.findUnique({
     where: {
       id: id,
@@ -142,23 +142,14 @@ const WorkBeforeUploadImage = async (id: string, workBefore: string[]) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Offer not found");
   }
 
-  // if (offer.workStarted === true) {
-  //   return { message: "You have already started the work" };
-  // }
-
-  const cleaner = await prisma.user.findUnique({
-    where: {
-      id: offer.senderId,
-    },
-  });
-
-  if (!cleaner) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Cleaner not found");
+  if (offer.workStarted === true) {
+    return { message: "You have already started the work" };
   }
 
-  if (!cleaner.accessToken) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Cleaner not found");
+  if (offer.senderId !== cleanerId) {
+    throw new ApiError(httpStatus.NOT_FOUND, "You are not able to upload before work photos");
   }
+
 
   // Update the offer with before work photos
   const work = await prisma.offer.update({
@@ -191,7 +182,7 @@ const WorkBeforeUploadImage = async (id: string, workBefore: string[]) => {
   return { work };
 };
 
-const WorkAfterUploadImage = async (id: string, workAfter: string[]) => {
+const WorkAfterUploadImage = async (id: string, cleanerId: string, workAfter: string[]) => {
   const offer = await prisma.offer.findUnique({
     where: {
       id: id,
@@ -200,6 +191,10 @@ const WorkAfterUploadImage = async (id: string, workAfter: string[]) => {
 
   if (!offer) {
     throw new ApiError(httpStatus.NOT_FOUND, "Offer not found");
+  }
+
+    if (offer.senderId !== cleanerId) {
+    throw new ApiError(httpStatus.NOT_FOUND, "You are not able to upload after work photos");
   }
 
   if (offer.workFinished === true) {
@@ -237,9 +232,56 @@ const WorkAfterUploadImage = async (id: string, workAfter: string[]) => {
   return { work };
 };
 
+const OwnerOfferCancel = async (id: string, ownerId: string) => {
+  const offer = await prisma.offer.findUnique({
+    where: {
+      id: id,
+    },
+  });
+
+  if (!offer) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Offer not found");
+  }
+
+  // if (offer.workFinished === true) {
+  //   return { message: "Order already finished" };
+  // }
+
+  if (offer.receiverId !== ownerId) {
+    throw new ApiError(httpStatus.UNAUTHORIZED, "You are not able to cancel this order");
+  }
+
+  const work = await prisma.offer.update({
+    where: {
+      id: offer.id,
+    },
+    data: {
+      status: OfferStatus.CANCELLED,
+    },
+  });
+
+  // Send COMPLETE_JOB notification via WebSocket
+  try {
+    await sendSocketNotification(
+      offer.chatId,
+      offer.receiverId,// owner (sender)
+      offer.senderId, // cleaner (receiver)
+      MessageType.CANCEL_JOB,
+      "The owner has cancelled the job."
+    );
+    
+    console.log(`✅ CANCEL_JOB notification sent for offer ${offer.id}`);
+  } catch (error) {
+    console.error("❌ Error sending CANCEL_JOB notification:", error);
+  }
+
+  return { work };
+};
+
 export const OfferService = {
   CleanerOffer,
   OwnerOffer,
   WorkBeforeUploadImage,
   WorkAfterUploadImage,
+  OwnerOfferCancel
 };

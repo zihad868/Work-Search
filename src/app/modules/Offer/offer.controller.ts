@@ -43,6 +43,7 @@ const OwnerOffer = catchAsync(async (req: Request, res: Response) => {
 const WorkBeforeUploadImage = catchAsync(
   async (req: Request, res: Response) => {
     const id = req.params.id;
+    const cleanerId = req.user.id;
 
     if (!req.files || !("files" in req.files)) {
       throw new ApiError(httpStatus.BAD_REQUEST, "Files are missing");
@@ -64,7 +65,7 @@ const WorkBeforeUploadImage = catchAsync(
       urls.push(uploaded);
     }
 
-    const result = await OfferService.WorkBeforeUploadImage(id, urls);
+    const result = await OfferService.WorkBeforeUploadImage(id,cleanerId, urls);
 
     sendResponse(res, {
       statusCode: httpStatus.OK,
@@ -77,6 +78,7 @@ const WorkBeforeUploadImage = catchAsync(
 
 const WorkAfterUploadImage = catchAsync(async (req: Request, res: Response) => {
   const id = req.params.id;
+  const cleanerId = req.user.id;
 
   if (!req.files || !("files" in req.files)) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Files are missing");
@@ -98,7 +100,7 @@ const WorkAfterUploadImage = catchAsync(async (req: Request, res: Response) => {
     urls.push(uploaded);
   }
 
-  const result = await OfferService.WorkAfterUploadImage(id, urls);
+  const result = await OfferService.WorkAfterUploadImage(id, cleanerId, urls);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -108,9 +110,25 @@ const WorkAfterUploadImage = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+
+const OwnerOfferCancel = catchAsync(async (req: Request, res: Response) => {
+  const offerId = req.params.id;
+  const ownerId = req.user.id;
+
+  const result = await OfferService.OwnerOfferCancel(offerId, ownerId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Successfully cancelled offer",
+    data: result,
+  });
+});
+
 export const OfferController = {
   CleanerOffer,
   OwnerOffer,
   WorkBeforeUploadImage,
   WorkAfterUploadImage,
+  OwnerOfferCancel,
 };
