@@ -10,8 +10,7 @@ const getCleaner = async (
   },
   options: IPaginationOptions
 ) => {
-  const { limit, page, skip, sortBy, sortOrder } =
-    paginationHelpers.calculatePagination(options);
+  const { limit, page, skip } = paginationHelpers.calculatePagination(options);
   const { searchTerm, role } = filters;
 
   const andConditions: Prisma.UserWhereInput[] = [{ role: UserRole.CLENER }];
@@ -33,7 +32,7 @@ const getCleaner = async (
   const whereConditions =
     andConditions.length > 0 ? { AND: andConditions } : {};
 
-  // Fetch users WITHOUT ratingsReceived
+  // Fetch all users matching filters (without limiting for now)
   const users = await prisma.user.findMany({
     where: whereConditions,
     select: {
@@ -56,15 +55,10 @@ const getCleaner = async (
           rate: true,
         },
       },
-      // Removed ratingsReceived
     },
-    skip,
-    take: limit,
-    orderBy:
-      sortBy && sortOrder ? { [sortBy]: sortOrder } : { createdAt: "desc" },
   });
 
-  // Fetch ratings separately for calculations
+  // Fetch ratings for all these users
   const userIds = users.map((u) => u.id);
   const ratings = await prisma.rating.findMany({
     where: { cleanerId: { in: userIds } },
@@ -74,13 +68,14 @@ const getCleaner = async (
     },
   });
 
+  // Map ratings to each user
   const ratingsMap: Record<string, number[]> = {};
   ratings.forEach((r) => {
     if (!ratingsMap[r.cleanerId]) ratingsMap[r.cleanerId] = [];
     ratingsMap[r.cleanerId].push(r.rating);
   });
 
-  // Map users with calculated avgRating and totalReviews
+  // Add avgRating and totalReviews to users
   const usersWithRatings = users.map((user) => {
     const userRatings = ratingsMap[user.id] || [];
     const totalReviews = userRatings.length;
@@ -98,11 +93,17 @@ const getCleaner = async (
     };
   });
 
-  const total = await prisma.user.count({ where: whereConditions });
+  // Sort by avgRating descending
+  usersWithRatings.sort((a, b) => b.avgRating - a.avgRating);
+
+  // Apply pagination after sorting
+  const paginatedUsers = usersWithRatings.slice(skip, skip + limit);
+
+  const total = usersWithRatings.length;
 
   return {
     meta: { page, limit, total },
-    data: usersWithRatings,
+    data: paginatedUsers,
   };
 };
 
