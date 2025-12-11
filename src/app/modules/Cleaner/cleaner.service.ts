@@ -1,4 +1,4 @@
-import { OfferStatus, UserRole } from "@prisma/client";
+import { OfferStatus, Prisma, UserRole } from "@prisma/client";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 import prisma from "../../../shared/prisma";
@@ -14,7 +14,7 @@ const getCleaner = async (
     paginationHelpers.calculatePagination(options);
   const { searchTerm, role } = filters;
 
-  const andConditions: any[] = [];
+  const andConditions: Prisma.UserWhereInput[] = [{ role: UserRole.CLENER }];
 
   if (searchTerm) {
     andConditions.push({
@@ -61,6 +61,7 @@ const getCleaner = async (
           businessName: true,
           businessDescription: true,
           businessLocation: true,
+          rate: true,
         },
       },
     },
