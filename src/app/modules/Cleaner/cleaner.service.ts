@@ -53,7 +53,16 @@ const getCleaner = async (
       status: true,
       profileCompleted: true,
       isOnline: true,
-      lastSeen: true,
+      profileImage: true,
+      cleaners: {
+        select: {
+          loacation: true,
+          serviceCategory: true,
+          businessName: true,
+          businessDescription: true,
+          businessLocation: true,
+        },
+      },
     },
     skip,
     take: limit,
