@@ -137,6 +137,38 @@ export function initializeWebSocket(server: any) {
             }
           }
 
+          // ===== Accept Offer ===== //
+          if (data.type === "acceptOrRejectOffer") {
+            const { offerId, status, cleanerId  } = data;
+
+            const response = await ChatServices.AcceptOrRejectOffer(
+              senderId,
+              offerId,
+              status
+            );
+
+            // Send back to sender (ack)
+            ws.send(
+              JSON.stringify({
+                type: "acceptOffer",
+                data: response,
+                createdAt: new Date().toISOString(),
+              })
+            );
+
+            // Send to receiver if online
+            const receiverPresence = connectedUsers.get(cleanerId);
+            if (receiverPresence) {
+              receiverPresence.ws.send(
+                JSON.stringify({
+                  type: "acceptOffer",
+                  data: response,
+                  createdAt: new Date().toISOString(),
+                })
+              );
+            }
+          }
+
           // ===== LOAD MESSAGES BETWEEN TWO USERS ===== //
           if (data.type === "loadMessages") {
             const { receiverId, page = 1, limit = 20 } = data;

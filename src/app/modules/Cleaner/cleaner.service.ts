@@ -121,7 +121,7 @@ const CleanerStats = async (userId: string) => {
   const activeOrder = await prisma.offer.count({
     where: {
       senderId: userId,
-      status: OfferStatus.ACTIVE,
+      status: OfferStatus.ACCEPTED,
     },
   });
 

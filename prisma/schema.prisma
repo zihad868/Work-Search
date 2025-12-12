@@ -47,7 +47,7 @@ enum MessageStatus {
 
 enum OfferStatus {
   PENDING
-  ACTIVE
+  ACCEPTED
   COMPLETED
   CANCELLED
 }

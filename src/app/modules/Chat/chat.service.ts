@@ -1,3 +1,4 @@
+import { OfferStatus } from "@prisma/client";
 import prisma from "../../../shared/prisma";
 
 // --- Reusable Chat Finder/Creator ---
@@ -154,8 +155,33 @@ const sendOffer = async (
   };
 };
 
+
+const AcceptOrRejectOffer = async (ownerId: string,offerId: string, status: OfferStatus) => {
+  const offer = await prisma.offer.findUnique({
+    where: { id: offerId },
+  });
+
+  if (!offer) {
+    throw new Error("Offer not found");
+  }
+
+
+   if(offer.receiverId !== ownerId){
+    throw new Error("You are not authorized to accept this offer");
+   }
+
+  const updatedOffer = await prisma.offer.update({
+    where: { id: offerId },
+    data: { status: status },
+  });
+
+  return updatedOffer;
+};
+
+
 export const ChatServices = {
   sendMessage,
   LoadChat,
   sendOffer,
+  AcceptOrRejectOffer,
 };
