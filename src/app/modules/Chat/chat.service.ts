@@ -275,10 +275,23 @@ const loadMessages = async (
     },
   });
 
+  // Fetch Calls
+  const calls = await prisma.call.findMany({
+    where: { chatId: chat.id },
+    select: {
+      id: true,
+      senderId: true,
+      receiverId: true,
+      status: true,
+      createdAt: true,
+    },
+  });
+
   // Add type for frontend
   const contents = [
     ...messages.map((m) => ({ ...m, type: "message" as const })),
     ...offers.map((o) => ({ ...o, type: "offer" as const })),
+    ...calls.map((c) => ({ ...c, type: "call" as const })),
   ];
 
   // Sort all items by createdAt DESC
