@@ -111,6 +111,10 @@ model User {
   ratingsGiven     Rating[]    @relation("ownerRatings")   
   ratingsReceived  Rating[]    @relation("cleanerRatings")
 
+  // CALL RELATIONS
+  senderCalls      Call[]      @relation("senderCalls")
+  receiverCalls    Call[]      @relation("receiverCalls")
+
 
   @@map("users")
 }
@@ -193,7 +197,12 @@ model Message {
 model Call {
   id        String      @id @default(uuid())
   chatId    String
+  senderId  String
+  receiverId String
   status    CallStatus  @default(PENDING)
+
+  sender    User        @relation("senderCalls", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver  User        @relation("receiverCalls", fields: [receiverId], references: [id], onDelete: Cascade)
 
   chat      Chat        @relation(fields: [chatId], references: [id], onDelete: Cascade)
 
