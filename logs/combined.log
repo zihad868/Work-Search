@@ -330,3 +330,13 @@
 {"level":"info","message":"Incoming request: GET /api/v1/offer/owner-offer","service":"default-service-name","timestamp":"2025-12-12 10:47:19"}
 {"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-12 11:05:20"}
 {"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-12 11:08:07"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/owner-offer","service":"default-service-name","timestamp":"2025-12-12 11:42:16"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/owner-offer","service":"default-service-name","timestamp":"2025-12-12 11:42:43"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/owner-offer?status=ACCEPTED","service":"default-service-name","timestamp":"2025-12-12 11:43:14"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/owner-offer?status=COMPLETED","service":"default-service-name","timestamp":"2025-12-12 11:43:29"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/owner-offer?status=ACCEPTED","service":"default-service-name","timestamp":"2025-12-12 11:43:37"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-12 12:09:13"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-12 12:09:17"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/cleaner-offer","service":"default-service-name","timestamp":"2025-12-12 12:09:24"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/cleaner-offer?status=ACCEPTED","service":"default-service-name","timestamp":"2025-12-12 12:09:48"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/cleaner-offer","service":"default-service-name","timestamp":"2025-12-12 12:09:57"}

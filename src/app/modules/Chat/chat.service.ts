@@ -99,21 +99,21 @@ const LoadChat = async (
   });
 
   // Add type for frontend
-  const items = [
+  const contents = [
     ...messages.map((m) => ({ ...m, type: "message" as const })),
     ...offers.map((o) => ({ ...o, type: "offer" as const })),
   ];
 
   // Sort all items by createdAt DESC
-  items.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  contents.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
   // Apply pagination
-  const paginatedItems = items.slice(skip, skip + limit);
+  const paginatedItems = contents.slice(skip, skip + limit);
 
   return {
     chatId: chat.id,
-    items: paginatedItems,
-    total: items.length,
+    contents: paginatedItems,
+    total: contents.length,
     page,
     limit,
   };
