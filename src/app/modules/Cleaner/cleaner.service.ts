@@ -6,12 +6,11 @@ import prisma from "../../../shared/prisma";
 const getCleaner = async (
   filters: {
     searchTerm?: string;
-    role?: UserRole;
   },
   options: IPaginationOptions
 ) => {
   const { limit, page, skip } = paginationHelpers.calculatePagination(options);
-  const { searchTerm, role } = filters;
+  const { searchTerm } = filters;
 
   const andConditions: Prisma.UserWhereInput[] = [{ role: UserRole.CLENER }];
 
@@ -25,14 +24,10 @@ const getCleaner = async (
     });
   }
 
-  if (role) {
-    andConditions.push({ role });
-  }
-
   const whereConditions =
     andConditions.length > 0 ? { AND: andConditions } : {};
 
-  // Fetch all users matching filters (without limiting for now)
+  // Fetch all cleaners
   const users = await prisma.user.findMany({
     where: whereConditions,
     select: {
@@ -58,7 +53,7 @@ const getCleaner = async (
     },
   });
 
-  // Fetch ratings for all these users
+  // Collect all ratings for these users
   const userIds = users.map((u) => u.id);
   const ratings = await prisma.rating.findMany({
     where: { cleanerId: { in: userIds } },
@@ -68,41 +63,51 @@ const getCleaner = async (
     },
   });
 
-  // Map ratings to each user
+  // Group ratings by cleaner
   const ratingsMap: Record<string, number[]> = {};
   ratings.forEach((r) => {
     if (!ratingsMap[r.cleanerId]) ratingsMap[r.cleanerId] = [];
     ratingsMap[r.cleanerId].push(r.rating);
   });
 
-  // Add avgRating and totalReviews to users
+  // Global average rating (C)
+  const allRatings = ratings.map((r) => r.rating);
+  const globalAvg =
+    allRatings.length > 0
+      ? allRatings.reduce((sum, rate) => sum + rate, 0) / allRatings.length
+      : 0;
+
+  // Minimum vote threshold (m)
+  const m = 5; // standard value used in Bayesian formulas
+
+  // Apply Bayesian Weighted Rating
   const usersWithRatings = users.map((user) => {
     const userRatings = ratingsMap[user.id] || [];
-    const totalReviews = userRatings.length;
+    const v = userRatings.length; // number of reviews
+
     const avgRating =
-      totalReviews > 0
-        ? parseFloat(
-            (userRatings.reduce((a, b) => a + b, 0) / totalReviews).toFixed(1)
-          )
-        : 0;
+      v > 0 ? userRatings.reduce((sum, rate) => sum + rate, 0) / v : 0;
+
+    // ⭐ Bayesian Weighted Rating Formula
+    const weightedRating =
+      v > 0 ? (v / (v + m)) * avgRating + (m / (v + m)) * globalAvg : 0;
 
     return {
       ...user,
-      totalReviews,
-      avgRating,
+      totalReviews: v,
+      avgRating: parseFloat(avgRating.toFixed(1)),
+      weightedRating: parseFloat(weightedRating.toFixed(2)),
     };
   });
 
-  // Sort by avgRating descending
-  usersWithRatings.sort((a, b) => b.avgRating - a.avgRating);
+  // Sort by weighted rating (best first)
+  usersWithRatings.sort((a, b) => b.weightedRating - a.weightedRating);
 
-  // Apply pagination after sorting
+  // Pagination
   const paginatedUsers = usersWithRatings.slice(skip, skip + limit);
 
-  const total = usersWithRatings.length;
-
   return {
-    meta: { page, limit, total },
+    meta: { page, limit, total: usersWithRatings.length },
     data: paginatedUsers,
   };
 };
