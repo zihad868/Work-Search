@@ -43,6 +43,7 @@ enum CallStatus {
 enum MessageStatus {
   SENT
   DELIVERED
+  READ
 }
 
 enum OfferStatus {
@@ -222,7 +223,10 @@ model Offer {
   workStarted      Boolean @default(false)
   workFinished     Boolean @default(false)
 
-  status            OfferStatus  @default(PENDING)
+  status           OfferStatus  @default(PENDING)
+  isPaid           Boolean @default(false)
+  isRead        Boolean @default(false)
+  
 
   chat              Chat         @relation(fields: [chatId], references: [id], onDelete: Cascade)
   sender            User          @relation("sendeOffer", fields: [senderId], references: [id], onDelete: Cascade)
