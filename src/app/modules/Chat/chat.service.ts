@@ -194,8 +194,8 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
         createdAt: chat.createdAt,
         updatedAt: chat.updatedAt,
         
-        // Other user info
-        otherUser: {
+        //Sender 
+        sender: {
           id: otherUser.id,
           firstName: otherUser.firstName,
           lastName: otherUser.lastName,
@@ -205,13 +205,10 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
         },
         
         // Last activity
-        lastActivity: lastActivity,
+        lastMessage: lastActivity,
         
         // Unread counts
-        unreadCounts: {
-          messages: chat.messages.length,
-          offers: chat.offers.length,
-          calls: chat.calls.length,
+        unread: {
           total: chat.messages.length + chat.offers.length + chat.calls.length
         }
       };
