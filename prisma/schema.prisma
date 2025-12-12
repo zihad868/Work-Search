@@ -254,5 +254,7 @@ model Rating {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
+  @@unique([offerId, ownerId, cleanerId])
+
   @@map("ratings")
 }
