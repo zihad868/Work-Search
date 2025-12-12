@@ -1,5 +1,8 @@
 import { OfferStatus } from "@prisma/client";
 import prisma from "../../../shared/prisma";
+import ApiError from "../../../errors/ApiErrors";
+import httpStatus from "http-status";
+import { senderUnableToCreateOffer } from "../../../helpars/Socket/socketHelper";
 
 // --- Reusable Chat Finder/Creator ---
 const getOrCreateChat = async (senderId: string, receiverId: string) => {
@@ -321,6 +324,22 @@ const sendOffer = async (
   estimatedWorkTime: string,
   location: string
 ) => {
+
+  const sender = await prisma.user.findUnique({
+    where: { id: senderId },
+  });
+
+  if(!sender){
+    throw new ApiError(httpStatus.NOT_FOUND, "Sender not found")
+  }
+
+  if (sender.adminApproped === false) {
+    senderUnableToCreateOffer(senderId)
+    // throw new ApiError(httpStatus.FORBIDDEN, "You are unable to send offer without admin approval")
+    return;
+  }
+
+
   const chat = await getOrCreateChat(senderId, receiverId);
 
   const newOffer = await prisma.offer.create({

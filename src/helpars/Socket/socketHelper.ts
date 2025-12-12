@@ -72,6 +72,27 @@ export const sendSocketNotification = async (
   }
 };
 
+
+// Sender unable to create offer
+export const senderUnableToCreateOffer = async (senderId: string) => {
+  const senderPresence = connectedUsers.get(senderId);
+  
+  if (senderPresence && senderPresence.ws) {
+    senderPresence.ws.send(
+      JSON.stringify({
+        type: "UnableToCreateOffer",
+        senderId,
+        createdAt: new Date().toISOString(),
+      })
+    );
+    
+    console.log(`✅ Socket notification sent to user ${senderId}: UnableToCreateOffer`);
+  } else {
+    console.log(`⚠️ User ${senderId} is offline. Message saved to database.`);
+  }
+};
+
+
 /**
  * Get or create a chat between two users
  */

@@ -340,3 +340,4 @@
 {"level":"info","message":"Incoming request: GET /api/v1/offer/cleaner-offer","service":"default-service-name","timestamp":"2025-12-12 12:09:24"}
 {"level":"info","message":"Incoming request: GET /api/v1/offer/cleaner-offer?status=ACCEPTED","service":"default-service-name","timestamp":"2025-12-12 12:09:48"}
 {"level":"info","message":"Incoming request: GET /api/v1/offer/cleaner-offer","service":"default-service-name","timestamp":"2025-12-12 12:09:57"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-12 16:58:05"}

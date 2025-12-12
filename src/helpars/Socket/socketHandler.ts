@@ -115,25 +115,28 @@ export function initializeWebSocket(server: any) {
               location
             );
 
-            // Send back to sender (ack)
-            ws.send(
-              JSON.stringify({
-                type: "newOffer",
-                data: response,
-                createdAt: new Date().toISOString(),
-              })
-            );
-
-            // Send to receiver if online
-            const receiverPresence = connectedUsers.get(receiverId);
-            if (receiverPresence) {
-              receiverPresence.ws.send(
+            // Only send response if offer was created
+            if (response) {
+              // Send back to sender (ack)
+              ws.send(
                 JSON.stringify({
                   type: "newOffer",
                   data: response,
                   createdAt: new Date().toISOString(),
                 })
               );
+
+              // Send to receiver if online
+              const receiverPresence = connectedUsers.get(receiverId);
+              if (receiverPresence) {
+                receiverPresence.ws.send(
+                  JSON.stringify({
+                    type: "newOffer",
+                    data: response,
+                    createdAt: new Date().toISOString(),
+                  })
+                );
+              }
             }
           }
 
