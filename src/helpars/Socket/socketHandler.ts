@@ -169,6 +169,22 @@ export function initializeWebSocket(server: any) {
             }
           }
 
+
+          // ===== LOAD Chat List ===== //
+          if (data.type === "loadChatList") {
+            const { page = 1, limit = 20 } = data;
+            const response = await ChatServices.loadChatList(senderId, page, limit);
+
+            ws.send(
+              JSON.stringify({
+                type: "chatList",
+                data: response,
+              })
+            );
+          }
+          
+
+
           // ===== LOAD MESSAGES BETWEEN TWO USERS ===== //
           if (data.type === "loadMessages") {
             const { receiverId, page = 1, limit = 20 } = data;

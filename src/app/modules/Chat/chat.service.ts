@@ -46,6 +46,43 @@ const sendMessage = async (
   };
 };
 
+const loadChatList = async (userId: string, page = 1, limit = 20) => {
+  const skip = (page - 1) * limit;
+
+  const totalChats = await prisma.chat.count({
+    where: {
+      OR: [
+        { user1Id: userId },
+        { user2Id: userId },
+      ],
+    },
+  });
+
+  const chats = await prisma.chat.findMany({
+    where: {
+      OR: [
+        { user1Id: userId },
+        { user2Id: userId },
+      ],
+    },
+    select: {
+      id: true,
+      user1Id: true,
+      user2Id: true,
+      createdAt: true,
+    },
+    skip,
+    take: limit,
+  });
+
+  return {
+    total: totalChats,
+    page,
+    limit,
+    chats
+  };
+};
+
 const loadMessages = async (
   senderId: string,
   receiverId: string,
@@ -182,6 +219,7 @@ const AcceptOrRejectOffer = async (ownerId: string,offerId: string, status: Offe
 export const ChatServices = {
   sendMessage,
   loadMessages,
+  loadChatList,
   sendOffer,
   AcceptOrRejectOffer,
 };
