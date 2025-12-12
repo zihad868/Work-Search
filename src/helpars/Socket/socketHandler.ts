@@ -173,7 +173,7 @@ export function initializeWebSocket(server: any) {
           if (data.type === "loadMessages") {
             const { receiverId, page = 1, limit = 20 } = data;
 
-            const response = await ChatServices.LoadChat(
+            const response = await ChatServices.loadMessages(
               senderId,
               receiverId,
               page,

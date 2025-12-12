@@ -46,7 +46,7 @@ const sendMessage = async (
   };
 };
 
-const LoadChat = async (
+const loadMessages = async (
   senderId: string,
   receiverId: string,
   page = 1,
@@ -181,7 +181,7 @@ const AcceptOrRejectOffer = async (ownerId: string,offerId: string, status: Offe
 
 export const ChatServices = {
   sendMessage,
-  LoadChat,
+  loadMessages,
   sendOffer,
   AcceptOrRejectOffer,
 };
