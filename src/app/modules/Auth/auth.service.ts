@@ -16,6 +16,7 @@ import {
   IUpdateCleaner,
   IUpdateOwner,
 } from "./auth.interface";
+import { createStripeAccount } from "../../../helpars/stripe/stripe";
 
 const registration = async (payload: IRegisterOwner) => {
   const isExist = await prisma.user.findUnique({
@@ -117,6 +118,9 @@ const registration = async (payload: IRegisterOwner) => {
             "OTP sent! Please verify your email to complete registration.",
         };
       } else if (payload.role === UserRole.CLENER) {
+
+        const stripe_accountId = await createStripeAccount(payload.email);
+
         const user = await tx.user.create({
           data: {
             firstName: payload.firstName,
@@ -130,10 +134,14 @@ const registration = async (payload: IRegisterOwner) => {
             otpExpiresAt: otpExpiry,
             // Create Cleaner
             cleaners: {
-              create: {},
+              create: {
+                stripeAccountId: stripe_accountId,
+              },
             },
           },
         });
+
+        
 
         const html = otpEmail(randomOtp);
         await emailSender("OTP Verification Code", user.email, html);

@@ -149,6 +149,7 @@ model Cleaner {
   license             String?
   rate                Float @default(0)
   businessImages      String[]
+  stripeAccountId     String?
   wallet              Float @default(0)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
