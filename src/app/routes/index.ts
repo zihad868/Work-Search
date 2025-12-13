@@ -6,6 +6,8 @@ import { CleanerRoutes } from "../modules/Cleaner/cleaner.routes";
 import { UploadRoutes } from "../modules/uploadFile/upload.routes";
 import { OfferRoutes } from "../modules/Offer/offer.routes";
 import { OwnerRoutes } from "../modules/Owner/owner.routes";
+import path from "path";
+import { PaymentRoutes } from "../modules/Payment/payment.routes";
 
 const router = express.Router();
 
@@ -33,6 +35,10 @@ const moduleRoutes = [
   {
     path: "/owner",
     route: OwnerRoutes,
+  },
+  {
+    path: "/payment",
+    route: PaymentRoutes,
   },
 ];
 
