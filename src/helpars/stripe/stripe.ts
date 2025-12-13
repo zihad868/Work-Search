@@ -48,6 +48,68 @@ export const checkPaymentStatus = async (paymentIntentId: string) => {
   }
 };
 
+export const createStripeAccount = async (userEmail: string) => {
+  try {
+    const account = await stripe.accounts.create({
+      type: "express",
+      country: "US",
+      // country: "GB",
+      email: userEmail,
+      capabilities: {
+        transfers: { requested: true },
+        card_payments: { requested: true },
+      },
+      business_type: "individual",
+      settings: {
+        payouts: {
+          schedule: {
+            interval: "daily",
+          },
+        },
+      },
+    });
+
+    return account?.id;
+  } catch (error) {
+    console.error("Error creating Stripe Express account:", error);
+    // throw new Error("Failed to create Stripe account");
+    throw new Error(error as any);
+  }
+};
+
+export const generateAccountLink = async (stripeAccountId: string) => {
+  try {
+    // Generate Stripe onboarding link
+    const accountLink = await stripe.accountLinks.create({
+      account: stripeAccountId,
+      refresh_url: `${config.url.frontend_url}/failed`,
+      return_url: `${config.url.frontend_url}/success`,
+      type: "account_onboarding",
+    });
+
+    return accountLink.url;
+  } catch (error) {
+    console.error("Error generating Stripe account link:", error);
+    throw new Error("Failed to generate Stripe account link");
+  }
+};
+
+// We need to do it web hook 
+export const updateStripeAccountStatus = async (stripeAccountId: string) => {
+  try {
+    // Fetch Stripe account details
+    const account = await stripe.accounts.retrieve(stripeAccountId);
+
+    console.log(account);
+
+    return account;
+  } catch (error) {
+    console.error("Error updating Stripe account status:", error);
+    throw new Error("Failed to update Stripe account status");
+  }
+};
+
+
 export const transferToCleaner = async (
   amount: number,
   cleanerStripeAccountId: string
