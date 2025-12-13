@@ -11,10 +11,4 @@ router.post(
   PaymentController.CreatePaymentIntent
 );
 
-router.post(
-  "/payment-status",
-  auth(),
-  PaymentController.PaymentStatus
-);
-
 export const PaymentRoutes = router;

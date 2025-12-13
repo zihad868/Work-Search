@@ -15,21 +15,8 @@ const CreatePaymentIntent = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const PaymentStatus = catchAsync(async (req: Request, res: Response) => {
-  const userId = req.user.id;
 
-  const { paymentIntentId } = req.body;
-
-  const result = await PaymentServices.PaymentStatus(userId, paymentIntentId);
-  sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: "Payment status checked successfully",
-    data: result,
-  });
-});
 
 export const PaymentController = {
   CreatePaymentIntent,
-  PaymentStatus
 };

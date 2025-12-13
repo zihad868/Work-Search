@@ -1,4 +1,4 @@
 export interface ICardPaymentDetails {
-  amount: number;
+  offerId: string;
   paymentMethodId: string;
 }
