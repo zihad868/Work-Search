@@ -126,11 +126,11 @@ model User {
 }
 
 model Owner {
-  id          String  @id @default(cuid())
+  id          String    @id @default(cuid())
   userId      String
   loacation   String?
   companyName String?
-  wallet      Float @default(0)
+  wallet      Float     @default(0)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
