@@ -11,4 +11,10 @@ router.post(
   PaymentController.CreatePaymentIntent
 );
 
+router.get(
+  "/stripe-generate-onboarding-link",
+  auth(UserRole.CLENER),
+  PaymentController.StripeGenerateOnboardingLink
+);
+
 export const PaymentRoutes = router;

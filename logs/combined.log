@@ -373,3 +373,7 @@
 {"level":"info","message":"Incoming request: POST /api/v1/auth/login-email-password","service":"default-service-name","timestamp":"2025-12-13 16:36:52"}
 {"level":"info","message":"Incoming request: POST /api/v1/auth/registration","service":"default-service-name","timestamp":"2025-12-13 16:37:04"}
 {"level":"info","message":"Incoming request: PATCH /api/v1/auth/verify-otp","service":"default-service-name","timestamp":"2025-12-13 16:37:33"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/stripe-generate-onboarding-link","service":"default-service-name","timestamp":"2025-12-13 16:50:48"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-13 16:50:55"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/stripe-generate-onboarding-link","service":"default-service-name","timestamp":"2025-12-13 16:51:00"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/stripe-generate-onboarding-link","service":"default-service-name","timestamp":"2025-12-13 16:56:26"}

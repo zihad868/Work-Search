@@ -3,6 +3,7 @@ import ApiError from "../../../errors/ApiErrors";
 import {
   checkPaymentStatus,
   createPaymentIntent,
+  generateAccountLink,
 } from "../../../helpars/stripe/stripe";
 import { ICardPaymentDetails } from "./payment.interface";
 import prisma from "../../../shared/prisma";
@@ -73,6 +74,33 @@ const CreatePaymentIntent = async (
   return PaymentStatustus;
 };
 
+const StripeGenerateOnboardingLink = async (userId: string) => {
+  const cleaner = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+    include: {
+      cleaners: true,
+    },
+  });
+
+  if (!cleaner) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Cleaner not found");
+  }
+
+  if (cleaner.profileCompleted === true) {
+    return "Profile already completed";
+  }
+
+  if (cleaner.profileCompleted === false) {
+    const generateAccount = await generateAccountLink(cleaner.cleaners[0].stripeAccountId || "");
+    return generateAccount;
+  }
+}
+
+
+
 export const PaymentServices = {
   CreatePaymentIntent,
+  StripeGenerateOnboardingLink
 };

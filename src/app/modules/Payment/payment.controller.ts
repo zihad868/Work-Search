@@ -15,8 +15,19 @@ const CreatePaymentIntent = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const StripeGenerateOnboardingLink = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const result = await PaymentServices.StripeGenerateOnboardingLink(userId);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Stripe onboarding link generated successfully",
+    data: result,
+  });
+});
 
 
 export const PaymentController = {
   CreatePaymentIntent,
+  StripeGenerateOnboardingLink,
 };

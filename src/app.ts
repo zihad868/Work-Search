@@ -8,6 +8,7 @@ import GlobalErrorHandler from "./app/middlewares/globalErrorHandler";
 // import { PaymentController } from "./app/modules/Payment/payment.controller";
 import router from "./app/routes";
 import logger from "./utils/logger";
+import { webhookController } from "./helpars/stripe/webhook/webhook.controller";
 
 const app: Application = express();
 
@@ -22,11 +23,12 @@ export const corsOptions = {
   credentials: true,
 };
 
-// app.post(
-//   "/webhook",
-//   express.raw({ type: "application/json" }),
-//   PaymentController.stripeWebhook
-// );
+app.post(
+  "/api/v1/subscription/webhooks/stripe",
+  express.raw({ type: "application/json" }),
+  webhookController.stripeWebhookHandler
+);
+
 
 // Middleware setup
 app.use(cors(corsOptions));
