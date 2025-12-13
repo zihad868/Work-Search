@@ -52,6 +52,12 @@ enum OfferStatus {
   COMPLETED
   CANCELLED
 }
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  REFUNDED
+  PARTIAL_REFUNDED
+}
 
 
 enum MessageType {
@@ -124,6 +130,7 @@ model Owner {
   userId      String
   loacation   String?
   companyName String?
+  wallet      Float @default(0)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -142,7 +149,7 @@ model Cleaner {
   license             String?
   rate                Float @default(0)
   businessImages      String[]
-
+  wallet              Float @default(0)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -233,8 +240,8 @@ model Offer {
   workFinished     Boolean @default(false)
 
   status           OfferStatus  @default(PENDING)
-  isPaid           Boolean @default(false)
-  isRead        Boolean @default(false)
+  paymentStatus    PaymentStatus @default(PENDING)
+  isRead           Boolean @default(false)
   
 
   chat              Chat         @relation(fields: [chatId], references: [id], onDelete: Cascade)

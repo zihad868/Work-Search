@@ -48,4 +48,29 @@ export const checkPaymentStatus = async (paymentIntentId: string) => {
   }
 };
 
+export const transferToCleaner = async (
+  amount: number,
+  cleanerStripeAccountId: string
+) => {
+  try {
+    if (!amount || amount <= 0) throw new Error("Invalid amount");
+    if (!cleanerStripeAccountId) throw new Error("Cleaner Stripe Account ID required");
+
+    // Stripe expects amount in cents as an integer
+    const amountInCents = Math.round(amount * 100);
+
+    const transfer = await stripe.transfers.create({
+      amount: amountInCents,
+      currency: "usd",
+      destination: cleanerStripeAccountId,
+    });
+
+    return transfer;
+  } catch (error: any) {
+    console.error("Error transferring to cleaner:", error);
+    throw new Error(error.message || "Transfer failed");
+  }
+};
+
+
 export default stripe;
