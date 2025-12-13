@@ -364,3 +364,8 @@
 {"level":"info","message":"Incoming request: POST /api/v1/payment/create-payment-intent","service":"default-service-name","timestamp":"2025-12-13 10:23:57"}
 {"level":"info","message":"Incoming request: POST /api/v1/payment/payment-status","service":"default-service-name","timestamp":"2025-12-13 10:24:05"}
 {"level":"info","message":"Incoming request: POST /api/v1/payment/create-payment-intent","service":"default-service-name","timestamp":"2025-12-13 10:39:59"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/registration","service":"default-service-name","timestamp":"2025-12-13 14:45:29"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/registration","service":"default-service-name","timestamp":"2025-12-13 14:45:49"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/registration","service":"default-service-name","timestamp":"2025-12-13 14:45:56"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/auth/verify-otp","service":"default-service-name","timestamp":"2025-12-13 14:46:43"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/login-email-password","service":"default-service-name","timestamp":"2025-12-13 14:47:00"}
