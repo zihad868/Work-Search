@@ -120,6 +120,13 @@ const registration = async (payload: IRegisterOwner) => {
       } else if (payload.role === UserRole.CLEANER) {
         const stripe_accountId = await createStripeAccount(payload.email);
 
+        if (!stripe_accountId) {
+          throw new ApiError(
+            httpStatus.BAD_REQUEST,
+            "Stripe account creation failed"
+          );
+        }
+
         const user = await tx.user.create({
           data: {
             firstName: payload.firstName,
@@ -657,9 +664,26 @@ const loginWithGoogle = async (payload: IGoogleLogin) => {
           },
         });
       } else if (payload.role === UserRole.CLEANER) {
+        const stripe_accountId = await createStripeAccount(payload.email);
+
+        if (!stripe_accountId) {
+          throw new ApiError(
+            httpStatus.BAD_REQUEST,
+            "Stripe account creation failed"
+          );
+        }
+
+        if (!stripe_accountId) {
+          throw new ApiError(
+            httpStatus.BAD_REQUEST,
+            "Stripe account creation failed"
+          );
+        }
+
         await TX.cleaner.create({
           data: {
             userId: newUser.id,
+            stripeAccountId: stripe_accountId,
           },
         });
       }
