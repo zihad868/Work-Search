@@ -510,3 +510,10 @@
 {"level":"info","message":"Incoming request: POST /api/v1/auth/resend-otp","service":"default-service-name","timestamp":"2025-12-15 12:01:59"}
 {"level":"info","message":"Incoming request: POST /api/v1/auth/resend-otp","service":"default-service-name","timestamp":"2025-12-15 12:03:11"}
 {"level":"info","message":"Incoming request: POST /api/v1/auth/resend-otp","service":"default-service-name","timestamp":"2025-12-15 12:03:26"}
+{"level":"info","message":"Incoming request: GET /favicon.ico","service":"default-service-name","timestamp":"2025-12-15 12:09:39"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/stripe-generate-onboarding-link","service":"default-service-name","timestamp":"2025-12-15 12:19:57"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/cleaner-profile","service":"default-service-name","timestamp":"2025-12-15 12:24:04"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/stripe-generate-onboarding-link","service":"default-service-name","timestamp":"2025-12-15 12:26:54"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/cleaner-profile","service":"default-service-name","timestamp":"2025-12-15 12:28:44"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/cleaner-profile","service":"default-service-name","timestamp":"2025-12-15 12:29:58"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/stripe-generate-onboarding-link","service":"default-service-name","timestamp":"2025-12-15 12:30:20"}

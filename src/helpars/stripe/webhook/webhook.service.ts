@@ -2,6 +2,7 @@ import Stripe from "stripe";
 import { Request, Response } from "express";
 import config from "../../../config";
 import stripe from "../stripe";
+import { updateStripeAccount } from "./databaseUpdate";
 
 const stripeWebhookHandler = async (req: Request, res: Response) => {
   // @ts-ignore
@@ -24,6 +25,7 @@ const stripeWebhookHandler = async (req: Request, res: Response) => {
   try {
     switch (event.type) {
       case "account.updated":
+        await updateStripeAccount(event.data.object.id);
         break;
 
       default:

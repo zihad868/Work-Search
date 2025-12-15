@@ -82,7 +82,7 @@ export const generateAccountLink = async (stripeAccountId: string) => {
     // Generate Stripe onboarding link
     const accountLink = await stripe.accountLinks.create({
       account: stripeAccountId,
-      refresh_url: `${config.url.frontend_url}/failed`,
+      refresh_url: `http://206.162.244.141:8001/`,
       return_url: `${config.url.frontend_url}/success`,
       type: "account_onboarding",
     });
