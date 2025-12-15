@@ -966,7 +966,6 @@ export const AuthServices = {
 };
 
 /*
-
 * Login Flow
 1. User requests to login
 2. If user is not verified, generate OTP and send email
