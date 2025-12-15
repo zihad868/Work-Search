@@ -26,7 +26,7 @@ export const updateStripeAccount = async (stripeAccountId: string) => {
 
     await prisma.user.update({
       where: {
-        email: account.email,
+        email: account.email ?? undefined,
       },
       data: {
         profileCompleted: true,
