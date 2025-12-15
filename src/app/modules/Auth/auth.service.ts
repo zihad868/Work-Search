@@ -115,6 +115,7 @@ const registration = async (payload: IRegisterOwner) => {
           email: user.email,
           role: user.role,
           profileCompleted: user.profileCompleted,
+          fcmToken: user.fcmToken,
           message:
             "OTP sent! Please verify your email to complete registration.",
         };
@@ -158,6 +159,7 @@ const registration = async (payload: IRegisterOwner) => {
           email: user.email,
           role: user.role,
           profileCompleted: user.profileCompleted,
+          fcmToken: user.fcmToken,
           message:
             "OTP sent! Please verify your email to complete registration.",
         };
@@ -545,7 +547,7 @@ const loginUser = async (
     const randomOtp = Math.floor(100000 + Math.random() * 900000).toString();
     const otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
 
-    await prisma.user.update({
+    const user = await prisma.user.update({
       where: {
         id: userData.id,
       },
@@ -562,12 +564,12 @@ const loginUser = async (
 
     return {
       data: {
-        id: userData.id,
-        firstName: userData.firstName,
-        lastName: userData.lastName,
-        email: userData.email,
-        role: userData.role,
-        fcmToken: userData.fcmToken,
+        id: user.id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        role: user.role,
+        fcmToken: user.fcmToken,
       },
       message:
         "Please verify your email with the OTP sent to your email address.",
@@ -625,6 +627,7 @@ const loginUser = async (
         role: userData.role,
         profileCompleted: userData.profileCompleted,
         adminApproped: userData.adminApproped,
+        fcmToken: userData.fcmToken,
       },
       message: "Login successful",
     };
@@ -729,6 +732,7 @@ const loginWithGoogle = async (payload: IGoogleLogin) => {
         refreshToken,
         role: updateUser.role,
         profileCompleted: updateUser.profileCompleted,
+        fcmToken: updateUser.fcmToken,
       };
     });
 
@@ -740,6 +744,7 @@ const loginWithGoogle = async (payload: IGoogleLogin) => {
       refreshToken: user.refreshToken,
       role: user.role,
       profileCompleted: user.profileCompleted,
+      fcmToken: user.fcmToken,
     };
   } else {
     const accessToken = jwtHelpers.generateToken(
@@ -780,6 +785,7 @@ const loginWithGoogle = async (payload: IGoogleLogin) => {
       accessToken,
       refreshToken,
       role: updateUser.role,
+      fcmToken: updateUser.fcmToken,
       profileCompleted: updateUser.profileCompleted,
     };
   }
