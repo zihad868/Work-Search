@@ -23,6 +23,9 @@ const stripeWebhookHandler = async (req: Request, res: Response) => {
 
   try {
     switch (event.type) {
+      case "account.updated":
+        break;
+
       default:
         console.log(`Unhandled event type ${event.type}`);
     }
