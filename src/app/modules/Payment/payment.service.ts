@@ -60,20 +60,17 @@ const CreatePaymentIntent = async (
         },
       });
 
-      // Update owner wallet
-      // await tx.user.update({
-      //   where: { id: userId },
-      //   data: {
-      //     owners: {
-      //       update: {
-      //         where: { id: owner?.owners[0]?.id },
-      //         data: {
-      //           wallet: { increment: offer.price },
-      //         },
-      //       },
-      //     },
-      //   },
-      // });
+      // Update Owner wallet (Sender)
+      await tx.owner.update({
+        where: {
+          userId: userId,
+        },
+        data: {
+          wallet: {
+            increment: offer.price,
+          },
+        },
+      });
 
       // Create payment record
       await tx.offerPayment.create({

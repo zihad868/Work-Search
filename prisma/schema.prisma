@@ -27,6 +27,8 @@ enum ServiceCategory {
   WINDOW_SERVICE
   COMMERCIAL_SERVICE
   HANDYMAN_GENERAL_WORK
+  LAWN_MOWING
+SNOW_REMOVAL
 }
 
 
@@ -133,7 +135,7 @@ model User {
 
 model Owner {
   id          String    @id @default(cuid())
-  userId      String
+  userId      String    @unique
   loacation   String?
   companyName String?
   wallet      Float     @default(0)
@@ -145,7 +147,7 @@ model Owner {
 
 model Cleaner {
   id                  String @id @default(cuid())
-  userId              String
+  userId              String    @unique
   loacation           String?
   serviceCategory     ServiceCategory?
   businessName        String?
