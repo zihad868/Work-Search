@@ -6,6 +6,7 @@ import { senderUnableToCreateOffer } from "../../../helpars/Socket/socketHelper"
 
 // --- Reusable Chat Finder/Creator ---
 const getOrCreateChat = async (senderId: string, receiverId: string) => {
+  // console.log(senderId, receiverId);
   const [user1Id, user2Id] =
     senderId < receiverId ? [senderId, receiverId] : [receiverId, senderId];
 
