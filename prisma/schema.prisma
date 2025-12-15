@@ -10,7 +10,7 @@ generator client {
 
 enum UserRole {
   ADMIN
-  CLENER
+  CLEANER
   OWNER
 }
 

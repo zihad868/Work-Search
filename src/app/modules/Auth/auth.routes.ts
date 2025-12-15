@@ -28,7 +28,7 @@ router.patch("/verify-otp", AuthController.verifyUserByOTP);
 
 router.patch(
   "/logout",
-  auth(UserRole.ADMIN, UserRole.CLENER, UserRole.OWNER),
+  auth(UserRole.ADMIN, UserRole.CLEANER, UserRole.OWNER),
   AuthController.logOutUser
 );
 
@@ -41,7 +41,7 @@ router.patch(
 
 router.patch(
   "/update-cleaner",
-  auth(UserRole.CLENER),
+  auth(UserRole.CLEANER),
   updateCleaner,
   AuthController.updateCleaner
 );
@@ -50,13 +50,13 @@ router.get("/refresh-token", AuthController.refreshToken);
 
 router.get(
   "/owner-profile",
-  auth(UserRole.ADMIN, UserRole.CLENER, UserRole.OWNER),
+  auth(UserRole.ADMIN, UserRole.CLEANER, UserRole.OWNER),
   AuthController.getOwnerProfile
 );
 
 router.get(
   "/cleaner-profile",
-  auth(UserRole.CLENER),
+  auth(UserRole.CLEANER),
   AuthController.getCleanerProfile
 );
 

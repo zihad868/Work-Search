@@ -117,8 +117,7 @@ const registration = async (payload: IRegisterOwner) => {
           message:
             "OTP sent! Please verify your email to complete registration.",
         };
-      } else if (payload.role === UserRole.CLENER) {
-
+      } else if (payload.role === UserRole.CLEANER) {
         const stripe_accountId = await createStripeAccount(payload.email);
 
         const user = await tx.user.create({
@@ -129,7 +128,7 @@ const registration = async (payload: IRegisterOwner) => {
             dateOfBirth: payload.dateOfBirth,
             email: payload.email,
             password: hashPassword,
-            role: UserRole.CLENER,
+            role: UserRole.CLEANER,
             otp: randomOtp,
             otpExpiresAt: otpExpiry,
             // Create Cleaner
@@ -140,8 +139,6 @@ const registration = async (payload: IRegisterOwner) => {
             },
           },
         });
-
-        
 
         const html = otpEmail(randomOtp);
         await emailSender("OTP Verification Code", user.email, html);
@@ -659,7 +656,7 @@ const loginWithGoogle = async (payload: IGoogleLogin) => {
             userId: newUser.id,
           },
         });
-      } else if (payload.role === "CLENER") {
+      } else if (payload.role === UserRole.CLEANER) {
         await TX.cleaner.create({
           data: {
             userId: newUser.id,

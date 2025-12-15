@@ -12,7 +12,7 @@ const getCleaner = async (
   const { limit, page, skip } = paginationHelpers.calculatePagination(options);
   const { searchTerm } = filters;
 
-  const andConditions: Prisma.UserWhereInput[] = [{ role: UserRole.CLENER }];
+  const andConditions: Prisma.UserWhereInput[] = [{ role: UserRole.CLEANER }];
 
   if (searchTerm) {
     andConditions.push({

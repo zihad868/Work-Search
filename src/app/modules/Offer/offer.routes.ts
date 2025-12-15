@@ -10,7 +10,7 @@ const fileUpload = s3Uploader.fields([{ name: "files", maxCount: 10 }]);
 
 router.get(
   "/cleaner-offer",
-  auth(UserRole.CLENER),
+  auth(UserRole.CLEANER),
   OfferController.CleanerOffer
 );
 
@@ -18,18 +18,17 @@ router.get("/owner-offer", auth(UserRole.OWNER), OfferController.OwnerOffer);
 
 router.patch(
   "/work-before/:id",
-  auth(UserRole.CLENER),
+  auth(UserRole.CLEANER),
   fileUpload,
   OfferController.WorkBeforeUploadImage
 );
 
 router.patch(
   "/work-after/:id",
-  auth(UserRole.CLENER),
+  auth(UserRole.CLEANER),
   fileUpload,
   OfferController.WorkAfterUploadImage
 );
-
 
 router.patch(
   "/owner-offer-cancel/:id",
