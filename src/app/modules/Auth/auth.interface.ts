@@ -8,6 +8,7 @@ export type IRegisterOwner = {
   dateOfBirth?: string;
   password: string;
   role: UserRole;
+  fcmToken?: string;
 };
 
 export type IRegisterCleaner = {

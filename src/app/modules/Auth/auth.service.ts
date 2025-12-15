@@ -98,6 +98,7 @@ const registration = async (payload: IRegisterOwner) => {
             otpExpiresAt: otpExpiry,
             adminApproped: true,
             profileCompleted: true,
+            fcmToken: payload.fcmToken,
             // Create Owner
             owners: {
               create: {},
@@ -138,6 +139,7 @@ const registration = async (payload: IRegisterOwner) => {
             role: UserRole.CLEANER,
             otp: randomOtp,
             otpExpiresAt: otpExpiry,
+            fcmToken: payload.fcmToken,
             // Create Cleaner
             cleaners: {
               create: {
@@ -565,6 +567,7 @@ const loginUser = async (
         lastName: userData.lastName,
         email: userData.email,
         role: userData.role,
+        fcmToken: userData.fcmToken,
       },
       message:
         "Please verify your email with the OTP sent to your email address.",

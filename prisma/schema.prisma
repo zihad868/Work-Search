@@ -82,7 +82,7 @@ model User {
   status           UserStatus @default(ACTIVE)
   adminApproped    Boolean    @default(false)
   fcmToken         String?
-  isOnline         Boolean @default(false)
+  isOnline         Boolean    @default(false)
   lastSeen         DateTime?
 
   otp              String?
