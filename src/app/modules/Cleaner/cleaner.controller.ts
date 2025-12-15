@@ -8,7 +8,7 @@ import httpStatus from "http-status";
 
 const getCleaner = catchAsync(async (req: Request, res: Response) => {
   const options = pick(req.query, paginationFields);
-  const filters = pick(req.query, ["searchTerm"]);
+  const filters = pick(req.query, ["searchTerm", "serviceCategory"]);
 
   const result = await CleanerService.getCleaner(filters, options);
 
