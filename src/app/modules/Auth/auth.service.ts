@@ -903,6 +903,37 @@ const forgetPassword = async (email: string) => {
   await emailSender("OTP", user.email, html);
 };
 
+const resendOtp = async (email: string) => {
+  const user = await prisma.user.findUnique({
+    where: {
+      email,
+    },
+  });
+
+  if (!user) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+  }
+
+  const randomOtp = Math.floor(1000 + Math.random() * 9000).toString();
+  const otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
+
+  console.log(randomOtp);
+
+  await prisma.user.update({
+    where: {
+      id: user.id,
+    },
+    data: {
+      otp: randomOtp,
+      otpExpiresAt: otpExpiry,
+    },
+  });
+
+  const html = otpEmail(randomOtp);
+
+  await emailSender("Resend OTP", user.email, html);
+};
+
 const resetPassword = async (email: string, password: string) => {
   const user = await prisma.user.findUnique({
     where: {
@@ -963,6 +994,7 @@ export const AuthServices = {
   resetPassword,
   updateOwner,
   updateCleaner,
+  resendOtp
 };
 
 /*

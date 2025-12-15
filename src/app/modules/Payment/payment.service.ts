@@ -4,6 +4,7 @@ import {
   checkPaymentStatus,
   createPaymentIntent,
   generateAccountLink,
+  updateStripeAccountStatus,
 } from "../../../helpars/stripe/stripe";
 import { ICardPaymentDetails } from "./payment.interface";
 import prisma from "../../../shared/prisma";
@@ -88,15 +89,30 @@ const StripeGenerateOnboardingLink = async (userId: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Cleaner not found");
   }
 
+  const stripeAccountId = cleaner.cleaners[0]?.stripeAccountId;
+
+  if (stripeAccountId) {
+    const account = await updateStripeAccountStatus(stripeAccountId);
+    if (account.charges_enabled) {
+      await prisma.user.update({
+        where: {
+          id: userId,
+        },
+        data: {
+          profileCompleted: true,
+        },
+      });
+      return "Profile already completed";
+    }
+  }
+
   if (cleaner.profileCompleted === true) {
     return "Profile already completed";
   }
 
-  if (cleaner.profileCompleted === false) {
-    const generateAccount = await generateAccountLink(cleaner.cleaners[0].stripeAccountId || "");
-    return generateAccount;
-  }
-}
+  const generateAccount = await generateAccountLink(stripeAccountId || "");
+  return generateAccount;
+};
 
 
 

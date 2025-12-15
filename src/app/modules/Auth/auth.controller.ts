@@ -129,6 +129,19 @@ const forgetPassword = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const resendOtp = catchAsync(async (req: Request, res: Response) => {
+  const { email } = req.body;
+
+  const result = await AuthServices.resendOtp(email);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: 201,
+    message: "Resend OTP sent successfully",
+    data: result,
+  });
+});
+
 const resetPassword = catchAsync(async (req: Request, res: Response) => {
   const { password } = req.body;
   const user = req.user;
@@ -282,4 +295,5 @@ export const AuthController = {
   logOutUser,
   updateOwner,
   updateCleaner,
+  resendOtp
 };

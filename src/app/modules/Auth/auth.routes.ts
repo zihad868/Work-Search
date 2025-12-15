@@ -21,6 +21,7 @@ router.post("/login-email-password", AuthController.loginUser);
 router.post("/google-login", AuthController.loginWithGoogle);
 
 router.post("/forgot-password", AuthController.forgetPassword);
+router.post("/resend-otp", AuthController.resendOtp);
 
 router.patch("/reset-password", auth(), AuthController.resetPassword);
 
