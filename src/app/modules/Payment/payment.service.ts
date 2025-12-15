@@ -16,6 +16,8 @@ const CreatePaymentIntent = async (
 ) => {
   const { offerId, paymentMethodId } = payload;
 
+  console.log(offerId, paymentMethodId);
+
   const owner = await prisma.user.findUnique({
     where: {
       id: userId,
@@ -39,10 +41,6 @@ const CreatePaymentIntent = async (
     throw new ApiError(httpStatus.NOT_FOUND, "Offer not found");
   }
 
-  if (offer.price > owner.owners[0].wallet) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient wallet balance");
-  }
-
   if (offer.paymentStatus === PaymentStatus.COMPLETED) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Payment already completed");
   }
@@ -51,24 +49,41 @@ const CreatePaymentIntent = async (
   const PaymentStatustus = await checkPaymentStatus(paymentIntent.id);
 
   if (PaymentStatustus.status === "succeeded") {
-    await prisma.offer.update({
-      where: {
-        id: offerId,
-      },
-      data: {
-        paymentStatus: PaymentStatus.COMPLETED,
-      },
-    });
-
-    await prisma.owner.update({
-      where: {
-        id: owner.owners[0].id,
-      },
-      data: {
-        wallet: {
-          increment: offer.price,
+    const tx = await prisma.$transaction(async (tx) => {
+      //
+      await tx.offer.update({
+        where: {
+          id: offerId,
         },
-      },
+        data: {
+          paymentStatus: PaymentStatus.COMPLETED,
+        },
+      });
+
+      // Update owner wallet
+      // await tx.user.update({
+      //   where: { id: userId },
+      //   data: {
+      //     owners: {
+      //       update: {
+      //         where: { id: owner?.owners[0]?.id },
+      //         data: {
+      //           wallet: { increment: offer.price },
+      //         },
+      //       },
+      //     },
+      //   },
+      // });
+
+      // Create payment record
+      await tx.offerPayment.create({
+        data: {
+          offerId: offerId,
+          senderId: userId,
+          receiverId: offer.receiverId,
+          price: offer.price,
+        },
+      });
     });
   }
 
@@ -114,9 +129,7 @@ const StripeGenerateOnboardingLink = async (userId: string) => {
   return generateAccount;
 };
 
-
-
 export const PaymentServices = {
   CreatePaymentIntent,
-  StripeGenerateOnboardingLink
+  StripeGenerateOnboardingLink,
 };

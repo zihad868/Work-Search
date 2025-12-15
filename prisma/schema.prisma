@@ -121,6 +121,12 @@ model User {
   senderCalls      Call[]      @relation("senderCalls")
   receiverCalls    Call[]      @relation("receiverCalls")
 
+  // Offer Payment
+  paymentSender    OfferPayment[] @relation("paymentSender")
+  paymentReceiver  OfferPayment[] @relation("paymentReceiver")
+  
+
+
 
   @@map("users")
 }
@@ -251,6 +257,8 @@ model Offer {
 
 
   rating            Rating[]
+  offerPayment      OfferPayment[]
+
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
 
@@ -291,4 +299,23 @@ model Banner{
    updatedAt DateTime  @updatedAt
 
   @@map("banner")
+}
+
+
+model OfferPayment {
+  id            String    @id @default(cuid())
+  offerId       String    @unique
+  senderId      String
+  receiverId    String
+  price         Float
+
+  sender        User          @relation("paymentSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver      User          @relation("paymentReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  offer         Offer         @relation(fields: [offerId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+
+  @@map("offerPayments")
 }
