@@ -8,7 +8,9 @@ import {
 } from "../../../helpars/stripe/stripe";
 import { ICardPaymentDetails } from "./payment.interface";
 import prisma from "../../../shared/prisma";
-import { PaymentStatus } from "@prisma/client";
+import { Offer, PaymentStatus, Prisma } from "@prisma/client";
+import { IPaginationOptions } from "../../../interfaces/paginations";
+import { paginationHelpers } from "../../../utils/paginationHelper";
 
 const CreatePaymentIntent = async (
   userId: string,
@@ -126,7 +128,61 @@ const StripeGenerateOnboardingLink = async (userId: string) => {
   return generateAccount;
 };
 
+const RetriveOwnerTransaction = async (
+  userId: string,
+  filters: {
+    searchTerm?: string;
+    price?: number;
+  },
+  options: IPaginationOptions
+) => {
+  const { limit, page, skip, sortBy, sortOrder } =
+    paginationHelpers.calculatePagination(options);
+  const { searchTerm, price } = filters;
+
+  const andConditions: Prisma.OfferPaymentWhereInput[] = [{ senderId: userId }];
+
+  if (price) {
+    andConditions.push({
+      price: price,
+    });
+  }
+
+  const whereConditions =
+    andConditions.length > 0 ? { AND: andConditions } : {};
+
+  const payment = await prisma.offerPayment.findMany({
+    where: {
+      ...whereConditions,
+    },
+    skip,
+    take: limit,
+    orderBy:
+      sortBy && sortOrder
+        ? { [sortBy]: sortOrder }
+        : {
+            createdAt: "desc",
+          },
+  });
+
+  const total = await prisma.offerPayment.count({
+    where: {
+      AND: andConditions,
+    },
+  });
+
+  return {
+    meta: {
+      total,
+      page,
+      limit,
+    },
+    data: payment,
+  };
+};
+
 export const PaymentServices = {
   CreatePaymentIntent,
   StripeGenerateOnboardingLink,
+  RetriveOwnerTransaction,
 };

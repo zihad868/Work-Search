@@ -5,6 +5,12 @@ import { PaymentController } from "./payment.controller";
 
 const router = express.Router();
 
+router.get(
+  "/retrieve-owner-transactions",
+  auth(UserRole.OWNER),
+  PaymentController.RetriveOwnerTransaction
+);
+
 router.post(
   "/create-payment-intent",
   auth(),
