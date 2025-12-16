@@ -123,6 +123,16 @@ const getCleaner = async (
   };
 };
 
+const getCleanerById = async (id: string) => {
+  const user = await prisma.user.findUnique({
+    where: { id },
+    include: {
+      cleaners: true,
+    },
+  });
+  return user;
+};
+
 const CleanerStats = async (userId: string) => {
   const totalOrder = await prisma.offer.count({
     where: {
@@ -161,4 +171,5 @@ const CleanerStats = async (userId: string) => {
 export const CleanerService = {
   getCleaner,
   CleanerStats,
+  getCleanerById,
 };

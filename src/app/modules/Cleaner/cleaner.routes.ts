@@ -11,4 +11,6 @@ const singleUpload = upload.single("image");
 router.get("/get-cleaner", auth(), CleanerController.getCleaner);
 router.get("/cleaner-stats", auth(), CleanerController.CleanerStats);
 
+router.get("/get-cleaner-by-id/:id", auth(), CleanerController.getCleanerById);
+
 export const CleanerRoutes = router;
