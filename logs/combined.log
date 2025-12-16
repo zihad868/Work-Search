@@ -667,3 +667,6 @@
 {"level":"info","message":"Incoming request: PATCH /api/v1/auth/update-cleaner","service":"default-service-name","timestamp":"2025-12-16 12:29:47"}
 {"level":"info","message":"Incoming request: PATCH /api/v1/auth/update-cleaner","service":"default-service-name","timestamp":"2025-12-16 12:29:55"}
 {"level":"info","message":"Incoming request: PATCH /api/v1/auth/update-cleaner","service":"default-service-name","timestamp":"2025-12-16 12:31:07"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/auth/update-cleaner","service":"default-service-name","timestamp":"2025-12-16 12:33:53"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-16 12:33:57"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/cleaner-profile","service":"default-service-name","timestamp":"2025-12-16 12:34:08"}

@@ -341,9 +341,9 @@ const updateCleaner = async (userId: string, payload: IUpdateCleaner) => {
       ...(payload.phoneNumber && { phoneNumber: payload.phoneNumber }),
       ...(payload.dateOfBirth && { dateOfBirth: payload.dateOfBirth }),
       ...(payload.profileImage && { profileImage: payload.profileImage }),
-      ...(payload.profileCompleted && {
-        profileCompleted: payload.profileCompleted,
-      }),
+      profileCompleted: true,
+
+      // Update Cleaner table using nested update
       cleaners: {
         update: {
           where: { id: user.cleaners[0].id },

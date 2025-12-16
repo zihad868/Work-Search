@@ -49,7 +49,6 @@ export type IUpdateCleaner = {
   businessImages?: string[];
   longitude?: string;
   latitude?: string;
-  profileCompleted?: boolean;
 };
 
 export interface IGoogleLogin {
