@@ -136,7 +136,7 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
           select: {
             id: true,
             title: true,
-            status: true,
+            offerStatus: true,
             createdAt: true,
             senderId: true,
           },
@@ -169,7 +169,7 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
           type: "offer" as const,
           id: lastOffer.id,
           content: lastOffer.title,
-          status: lastOffer.status,
+          status: lastOffer.offerStatus,
           senderId: lastOffer.senderId,
           createdAt: lastOffer.createdAt,
         },
@@ -277,7 +277,7 @@ const loadMessages = async (
       estimatedArrival: true,
       estimatedWorkTime: true,
       location: true,
-      status: true,
+      offerStatus: true,
       createdAt: true,
     },
   });
@@ -386,7 +386,7 @@ const AcceptOrRejectOffer = async (
 
   const updatedOffer = await prisma.offer.update({
     where: { id: offerId },
-    data: { status: status },
+    data: { offerStatus: status },
   });
 
   return updatedOffer;
