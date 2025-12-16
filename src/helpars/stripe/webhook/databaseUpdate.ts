@@ -13,19 +13,16 @@ export const updateStripeAccount = async (stripeAccountId: string) => {
 
     if (account.charges_enabled) {
       // Find cleaner with this stripeAccountId
-      const cleaner = await prisma.cleaner.findFirst({
+      const cleaner = await prisma.user.findFirst({
         where: {
           stripeAccountId: stripeAccountId,
-        },
-        include: {
-          user: true,
         },
       });
 
       if (cleaner) {
         await prisma.user.update({
           where: {
-            id: cleaner.userId,
+            id: cleaner.id,
           },
           data: {
             stripePayoutsEnabled: true,

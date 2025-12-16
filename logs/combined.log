@@ -682,3 +682,9 @@
 {"level":"info","message":"Incoming request: POST /api/v1/payment/create-owner-payment","service":"default-service-name","timestamp":"2025-12-16 13:02:29"}
 {"level":"info","message":"Incoming request: POST /api/v1/payment/transfer-balance/cmj83qi9a0005tckcvobz9hwt","service":"default-service-name","timestamp":"2025-12-16 13:02:39"}
 {"level":"info","message":"Incoming request: GET /api/v1/payment/stripe-generate-onboarding-link","service":"default-service-name","timestamp":"2025-12-16 14:20:14"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-16 14:33:15"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-16 14:33:20"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-16 14:34:19"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-16 14:34:31"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-16 14:34:37"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-16 14:34:51"}

@@ -104,7 +104,7 @@ const StripeGenerateOnboardingLink = async (userId: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Cleaner not found");
   }
 
-  const stripeAccountId = cleaner.cleaners[0]?.stripeAccountId;
+  const stripeAccountId = cleaner.stripeAccountId;
 
   if (stripeAccountId) {
     const account = await updateStripeAccountStatus(stripeAccountId);
@@ -237,7 +237,7 @@ const TransferBalance = async (ownerId: string, offerId: string) => {
 
   const transfer = await BalanceTransferCleaner(
     offer.price,
-    cleaner.cleaners[0]?.stripeAccountId || ""
+    cleaner.stripeAccountId || ""
   );
 
   console.log(transfer);
