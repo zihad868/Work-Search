@@ -123,12 +123,14 @@ model User {
   senderCalls      Call[]      @relation("senderCalls")
   receiverCalls    Call[]      @relation("receiverCalls")
 
-  // Offer Payment
+  // Owner Offer Payment
   paymentSender    OwnerPayment[] @relation("paymentSender")
   paymentReceiver  OwnerPayment[] @relation("paymentReceiver")
-  
 
 
+  // Cleaner Offer Payment
+  clenerPaymentSender      CleanerPayment[]     @relation("clenerPaymentSender")
+  clenerPaymentReceiver    CleanerPayment[]     @relation("clenerPaymentReceiver")
 
   @@map("users")
 }
@@ -252,17 +254,17 @@ model Offer {
 
   offerStatus      OfferStatus     @default(PENDING)
   paymentStatus    PaymentStatus   @default(PENDING)
-  offerCompleted   Boolean         @default(false) 
   isRead           Boolean         @default(false)
   
 
-  chat              Chat         @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  chat              Chat          @relation(fields: [chatId], references: [id], onDelete: Cascade)
   sender            User          @relation("sendeOffer", fields: [senderId], references: [id], onDelete: Cascade)
   receiver          User          @relation("receiverOffer", fields: [receiverId], references: [id], onDelete: Cascade)
 
 
   rating            Rating[]
-  offerPayment      OwnerPayment[]
+  ownerPayment      OwnerPayment[]
+  cleanerPayment   CleanerPayment[]
 
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
@@ -323,4 +325,23 @@ model OwnerPayment {
 
 
   @@map("ownerPayments")
+}
+
+
+model CleanerPayment {
+  id            String    @id @default(cuid())
+  offerId       String    @unique
+  senderId      String
+  receiverId    String
+  price         Float
+
+  sender        User          @relation("clenerPaymentSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver      User          @relation("clenerPaymentReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  offer         Offer         @relation(fields: [offerId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+
+  @@map("clenerPayments")
 }
