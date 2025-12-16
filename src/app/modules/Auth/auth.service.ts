@@ -341,7 +341,9 @@ const updateCleaner = async (userId: string, payload: IUpdateCleaner) => {
       ...(payload.phoneNumber && { phoneNumber: payload.phoneNumber }),
       ...(payload.dateOfBirth && { dateOfBirth: payload.dateOfBirth }),
       ...(payload.profileImage && { profileImage: payload.profileImage }),
-
+      ...(payload.profileCompleted && {
+        profileCompleted: payload.profileCompleted,
+      }),
       cleaners: {
         update: {
           where: { id: user.cleaners[0].id },
@@ -394,6 +396,7 @@ const updateCleaner = async (userId: string, payload: IUpdateCleaner) => {
     businessImages: cleanerData?.businessImages ?? [],
     longitude: cleanerData?.longitude ?? null,
     latitude: cleanerData?.latitude ?? null,
+    profileCompleted: updateUser.profileCompleted ?? null,
   };
 };
 

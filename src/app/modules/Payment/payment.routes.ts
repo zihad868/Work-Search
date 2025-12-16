@@ -11,16 +11,22 @@ router.get(
   PaymentController.RetriveOwnerTransaction
 );
 
+router.get(
+  "/stripe-generate-onboarding-link",
+  auth(UserRole.CLEANER),
+  PaymentController.StripeGenerateOnboardingLink
+);
+
 router.post(
   "/create-owner-payment",
   auth(),
   PaymentController.CreateOwnerPayment
 );
 
-router.get(
-  "/stripe-generate-onboarding-link",
-  auth(UserRole.CLEANER),
-  PaymentController.StripeGenerateOnboardingLink
+router.post(
+  "/transfer-balance",
+  auth(UserRole.OWNER),
+  PaymentController.TransferBalance
 );
 
 export const PaymentRoutes = router;

@@ -1,6 +1,7 @@
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import {
+  BalanceTransferCleaner,
   checkPaymentStatus,
   createPaymentIntent,
   generateAccountLink,
@@ -181,8 +182,70 @@ const RetriveOwnerTransaction = async (
   };
 };
 
+const TransferBalance = async (ownerId: string, offerId: string) => {
+  const offer = await prisma.offer.findUnique({
+    where: {
+      id: offerId,
+    },
+  });
+
+  if (!offer) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Offer not found");
+  }
+
+  if (offer.paymentStatus !== PaymentStatus.COMPLETED) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Payment not completed");
+  }
+
+  if (offer.receiverId !== ownerId) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Unauthorized to access");
+  }
+
+  const cleaner = await prisma.user.findUnique({
+    where: {
+      id: offer.senderId,
+    },
+    include: {
+      cleaners: true,
+    },
+  });
+
+  if (!cleaner) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Cleaner not found");
+  }
+
+  if (cleaner?.profileCompleted === false) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Profile not completed");
+  }
+
+  const owner = await prisma.user.findUnique({
+    where: {
+      id: ownerId,
+    },
+    include: {
+      owners: true,
+    },
+  });
+
+  if (!owner) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Owner not found");
+  }
+
+  if (offer.price > owner.owners[0]?.wallet) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
+  }
+
+  const transfer = await BalanceTransferCleaner(
+    offer.price,
+    cleaner.cleaners[0]?.stripeAccountId || ""
+  );
+
+  console.log(transfer);
+};
+
 export const PaymentServices = {
   CreateOwnerPayment,
   StripeGenerateOnboardingLink,
   RetriveOwnerTransaction,
+  TransferBalance,
 };

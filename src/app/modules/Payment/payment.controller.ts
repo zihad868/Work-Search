@@ -51,8 +51,21 @@ const RetriveOwnerTransaction = catchAsync(
   }
 );
 
+const TransferBalance = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const offerId = req.params.offerId;
+  const result = await PaymentServices.TransferBalance(userId, offerId);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Balance transfer successfully",
+    data: result,
+  });
+});
+
 export const PaymentController = {
   CreateOwnerPayment,
   StripeGenerateOnboardingLink,
   RetriveOwnerTransaction,
+  TransferBalance,
 };

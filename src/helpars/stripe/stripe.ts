@@ -20,7 +20,7 @@ export const createPaymentIntent = async (
       currency: "usd",
       payment_method: paymentMethodId,
       confirm: true,
-      return_url: "http://localhost:3000/payment/success", 
+      return_url: "http://localhost:3000/payment/success",
       automatic_payment_methods: {
         enabled: true,
         allow_redirects: "never",
@@ -94,7 +94,7 @@ export const generateAccountLink = async (stripeAccountId: string) => {
   }
 };
 
-// We need to do it web hook 
+// We need to do it web hook
 export const updateStripeAccountStatus = async (stripeAccountId: string) => {
   try {
     // Fetch Stripe account details
@@ -109,14 +109,14 @@ export const updateStripeAccountStatus = async (stripeAccountId: string) => {
   }
 };
 
-
-export const transferToCleaner = async (
+export const BalanceTransferCleaner = async (
   amount: number,
   cleanerStripeAccountId: string
 ) => {
   try {
     if (!amount || amount <= 0) throw new Error("Invalid amount");
-    if (!cleanerStripeAccountId) throw new Error("Cleaner Stripe Account ID required");
+    if (!cleanerStripeAccountId)
+      throw new Error("Cleaner Stripe Account ID required");
 
     // Stripe expects amount in cents as an integer
     const amountInCents = Math.round(amount * 100);
@@ -133,6 +133,5 @@ export const transferToCleaner = async (
     throw new Error(error.message || "Transfer failed");
   }
 };
-
 
 export default stripe;
