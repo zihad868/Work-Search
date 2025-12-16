@@ -13,7 +13,7 @@ router.get(
 
 router.get(
   "/stripe-generate-onboarding-link",
-  auth(UserRole.CLEANER),
+  auth(),
   PaymentController.StripeGenerateOnboardingLink
 );
 

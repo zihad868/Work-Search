@@ -91,7 +91,7 @@ const CreateOwnerPayment = async (
 };
 
 const StripeGenerateOnboardingLink = async (userId: string) => {
-  const cleaner = await prisma.user.findUnique({
+  const user = await prisma.user.findUnique({
     where: {
       id: userId,
     },
@@ -100,29 +100,26 @@ const StripeGenerateOnboardingLink = async (userId: string) => {
     },
   });
 
-  if (!cleaner) {
+  if (!user) {
     throw new ApiError(httpStatus.NOT_FOUND, "Cleaner not found");
   }
 
-  const stripeAccountId = cleaner.stripeAccountId;
+  const stripeAccountId = user.stripeAccountId;
 
   if (stripeAccountId) {
     const account = await updateStripeAccountStatus(stripeAccountId);
-    if (account.charges_enabled) {
+    if (account.charges_enabled && account.details_submitted) {
       await prisma.user.update({
         where: {
           id: userId,
         },
         data: {
-          profileCompleted: true,
+          stripeDetailsSubmitted: true,
+          stripePayoutsEnabled: true,
         },
       });
       return "Profile already completed";
     }
-  }
-
-  if (cleaner.profileCompleted === true) {
-    return "Profile already completed";
   }
 
   const generateAccount = await generateAccountLink(stripeAccountId || "");
