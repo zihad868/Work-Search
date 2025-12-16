@@ -247,12 +247,13 @@ model Offer {
 
   beforeWorkPhoto  String[]
   afterWorkPhoto   String[]
-  workStarted      Boolean @default(false)
-  workFinished     Boolean @default(false)
+  workStarted      Boolean         @default(false)
+  workFinished     Boolean         @default(false)
 
-  offerStatus      OfferStatus  @default(PENDING)
-  paymentStatus    PaymentStatus @default(PENDING)
-  isRead           Boolean @default(false)
+  offerStatus      OfferStatus     @default(PENDING)
+  paymentStatus    PaymentStatus   @default(PENDING)
+  offerCompleted   Boolean         @default(false) 
+  isRead           Boolean         @default(false)
   
 
   chat              Chat         @relation(fields: [chatId], references: [id], onDelete: Cascade)
