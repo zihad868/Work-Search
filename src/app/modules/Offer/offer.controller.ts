@@ -11,7 +11,7 @@ import { fileUploadToS3 } from "../../../helpars/s3Bucket/fileUploadToS3";
 const CleanerOffer = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user.id;
   const options = pick(req.query, paginationFields);
-  const filters = pick(req.query, ["searchTerm", "status"]);
+  const filters = pick(req.query, ["searchTerm", "offerStatus"]);
 
   const result = await OfferService.CleanerOffer(userId, filters, options);
 
@@ -27,7 +27,7 @@ const CleanerOffer = catchAsync(async (req: Request, res: Response) => {
 const OwnerOffer = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user.id;
   const options = pick(req.query, paginationFields);
-  const filters = pick(req.query, ["searchTerm", "status"]);
+  const filters = pick(req.query, ["searchTerm", "offerStatus"]);
 
   const result = await OfferService.OwnerOffer(userId, filters, options);
 
@@ -65,7 +65,11 @@ const WorkBeforeUploadImage = catchAsync(
       urls.push(uploaded);
     }
 
-    const result = await OfferService.WorkBeforeUploadImage(id,cleanerId, urls);
+    const result = await OfferService.WorkBeforeUploadImage(
+      id,
+      cleanerId,
+      urls
+    );
 
     sendResponse(res, {
       statusCode: httpStatus.OK,
@@ -109,7 +113,6 @@ const WorkAfterUploadImage = catchAsync(async (req: Request, res: Response) => {
     data: result,
   });
 });
-
 
 const OwnerOfferCancel = catchAsync(async (req: Request, res: Response) => {
   const offerId = req.params.id;

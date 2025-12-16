@@ -604,3 +604,17 @@
 {"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-16 08:50:41"}
 {"level":"info","message":"Incoming request: PATCH /api/v1/auth/update-cleaner","service":"default-service-name","timestamp":"2025-12-16 08:51:43"}
 {"level":"info","message":"Incoming request: PATCH /api/v1/auth/update-cleaner","service":"default-service-name","timestamp":"2025-12-16 08:55:17"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-16 08:58:46"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-16 08:58:50"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/owner-offer","service":"default-service-name","timestamp":"2025-12-16 09:00:49"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/create-payment-intent","service":"default-service-name","timestamp":"2025-12-16 09:01:37"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/create-payment-intent","service":"default-service-name","timestamp":"2025-12-16 09:01:52"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/owner-profile","service":"default-service-name","timestamp":"2025-12-16 09:02:32"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/owner-profile","service":"default-service-name","timestamp":"2025-12-16 09:03:13"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/owner-offer","service":"default-service-name","timestamp":"2025-12-16 09:03:27"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/cleaner-offer","service":"default-service-name","timestamp":"2025-12-16 09:08:44"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/owner-offer","service":"default-service-name","timestamp":"2025-12-16 09:08:51"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/owner-offer?offerStatus=ACCEPTED","service":"default-service-name","timestamp":"2025-12-16 09:08:58"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/owner-offer","service":"default-service-name","timestamp":"2025-12-16 09:09:06"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/owner-offer","service":"default-service-name","timestamp":"2025-12-16 09:09:24"}
+{"level":"info","message":"Incoming request: GET /api/v1/offer/owner-offer?offerStatus=PENDING","service":"default-service-name","timestamp":"2025-12-16 09:09:28"}

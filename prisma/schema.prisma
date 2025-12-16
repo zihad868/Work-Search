@@ -250,7 +250,7 @@ model Offer {
   workStarted      Boolean @default(false)
   workFinished     Boolean @default(false)
 
-  status           OfferStatus  @default(PENDING)
+  offerStatus      OfferStatus  @default(PENDING)
   paymentStatus    PaymentStatus @default(PENDING)
   isRead           Boolean @default(false)
   

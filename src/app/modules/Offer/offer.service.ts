@@ -10,7 +10,7 @@ const CleanerOffer = async (
   userId: string,
   filters: {
     searchTerm?: string;
-    status?: OfferStatus;
+    offerStatus?: OfferStatus;
   },
   options: IPaginationOptions
 ) => {
@@ -29,9 +29,9 @@ const CleanerOffer = async (
     });
   }
 
-  if (filters.status) {
+  if (filters.offerStatus) {
     andConditions.push({
-      status: filters.status,
+      offerStatus: filters.offerStatus,
     });
   }
 
@@ -72,7 +72,7 @@ const OwnerOffer = async (
   userId: string,
   filters: {
     searchTerm?: string;
-    status?: OfferStatus;
+    offerStatus?: OfferStatus;
   },
   options: IPaginationOptions
 ) => {
@@ -92,9 +92,9 @@ const OwnerOffer = async (
   }
 
   // If status
-  if (filters.status) {
+  if (filters.offerStatus) {
     andConditions.push({
-      status: filters.status,
+      offerStatus: filters.offerStatus,
     });
   }
 
@@ -131,7 +131,11 @@ const OwnerOffer = async (
   };
 };
 
-const WorkBeforeUploadImage = async (id: string, cleanerId: string, workBefore: string[]) => {
+const WorkBeforeUploadImage = async (
+  id: string,
+  cleanerId: string,
+  workBefore: string[]
+) => {
   const offer = await prisma.offer.findUnique({
     where: {
       id: id,
@@ -147,9 +151,11 @@ const WorkBeforeUploadImage = async (id: string, cleanerId: string, workBefore: 
   }
 
   if (offer.senderId !== cleanerId) {
-    throw new ApiError(httpStatus.NOT_FOUND, "You are not able to upload before work photos");
+    throw new ApiError(
+      httpStatus.NOT_FOUND,
+      "You are not able to upload before work photos"
+    );
   }
-
 
   // Update the offer with before work photos
   const work = await prisma.offer.update({
@@ -171,7 +177,7 @@ const WorkBeforeUploadImage = async (id: string, cleanerId: string, workBefore: 
       MessageType.START_JOB,
       "The cleaner has started the job and uploaded before-work images."
     );
-    
+
     console.log(`✅ START_JOB notification sent for offer ${offer.id}`);
   } catch (error) {
     console.error("❌ Error sending START_JOB notification:", error);
@@ -182,7 +188,11 @@ const WorkBeforeUploadImage = async (id: string, cleanerId: string, workBefore: 
   return { work };
 };
 
-const WorkAfterUploadImage = async (id: string, cleanerId: string, workAfter: string[]) => {
+const WorkAfterUploadImage = async (
+  id: string,
+  cleanerId: string,
+  workAfter: string[]
+) => {
   const offer = await prisma.offer.findUnique({
     where: {
       id: id,
@@ -193,8 +203,11 @@ const WorkAfterUploadImage = async (id: string, cleanerId: string, workAfter: st
     throw new ApiError(httpStatus.NOT_FOUND, "Offer not found");
   }
 
-    if (offer.senderId !== cleanerId) {
-    throw new ApiError(httpStatus.NOT_FOUND, "You are not able to upload after work photos");
+  if (offer.senderId !== cleanerId) {
+    throw new ApiError(
+      httpStatus.NOT_FOUND,
+      "You are not able to upload after work photos"
+    );
   }
 
   if (offer.workFinished === true) {
@@ -221,7 +234,7 @@ const WorkAfterUploadImage = async (id: string, cleanerId: string, workAfter: st
       MessageType.COMPLETE_JOB,
       "The cleaner has completed the job and uploaded after-work images."
     );
-    
+
     console.log(`✅ COMPLETE_JOB notification sent for offer ${offer.id}`);
   } catch (error) {
     console.error("❌ Error sending COMPLETE_JOB notification:", error);
@@ -248,7 +261,10 @@ const OwnerOfferCancel = async (id: string, ownerId: string) => {
   // }
 
   if (offer.receiverId !== ownerId) {
-    throw new ApiError(httpStatus.UNAUTHORIZED, "You are not able to cancel this order");
+    throw new ApiError(
+      httpStatus.UNAUTHORIZED,
+      "You are not able to cancel this order"
+    );
   }
 
   const work = await prisma.offer.update({
@@ -256,7 +272,7 @@ const OwnerOfferCancel = async (id: string, ownerId: string) => {
       id: offer.id,
     },
     data: {
-      status: OfferStatus.CANCELLED,
+      offerStatus: OfferStatus.CANCELLED,
     },
   });
 
@@ -264,12 +280,12 @@ const OwnerOfferCancel = async (id: string, ownerId: string) => {
   try {
     await sendSocketNotification(
       offer.chatId,
-      offer.receiverId,// owner (sender)
+      offer.receiverId, // owner (sender)
       offer.senderId, // cleaner (receiver)
       MessageType.CANCEL_JOB,
       "The owner has cancelled the job."
     );
-    
+
     console.log(`✅ CANCEL_JOB notification sent for offer ${offer.id}`);
   } catch (error) {
     console.error("❌ Error sending CANCEL_JOB notification:", error);
@@ -283,5 +299,5 @@ export const OfferService = {
   OwnerOffer,
   WorkBeforeUploadImage,
   WorkAfterUploadImage,
-  OwnerOfferCancel
+  OwnerOfferCancel,
 };

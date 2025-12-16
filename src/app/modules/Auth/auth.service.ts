@@ -819,6 +819,7 @@ const getOwnerProfile = async (email: string) => {
         select: {
           companyName: true,
           loacation: true,
+          wallet: true,
         },
       },
     },
