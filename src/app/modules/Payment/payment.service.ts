@@ -4,6 +4,7 @@ import {
   BalanceTransferCleaner,
   checkPaymentStatus,
   createPaymentIntent,
+  createStripeAccount,
   generateAccountLink,
   updateStripeAccountStatus,
 } from "../../../helpars/stripe/stripe";
@@ -105,6 +106,7 @@ const StripeGenerateOnboardingLink = async (userId: string) => {
   }
 
   const stripeAccountId = user.stripeAccountId;
+
 
   if (stripeAccountId) {
     const account = await updateStripeAccountStatus(stripeAccountId);

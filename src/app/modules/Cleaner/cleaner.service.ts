@@ -126,14 +126,81 @@ const getCleaner = async (
 };
 
 const getCleanerById = async (id: string) => {
-  const user = await prisma.user.findUnique({
-    where: { id },
-    include: {
-      cleaners: true,
+  // 1️⃣ Fetch cleaner details
+  const user = await prisma.user.findFirst({
+    where: { id, role: UserRole.CLEANER },
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      email: true,
+      phoneNumber: true,
+      profileImage: true,
+      isOnline: true,
+      profileCompleted: true,
+      cleaners: {
+        select: {
+          loacation: true,
+          serviceCategory: true,
+          businessName: true,
+          businessDescription: true,
+          businessLocation: true,
+          rate: true,
+        },
+      },
     },
   });
-  return user;
+
+  if (!user) throw new Error("Cleaner not found");
+
+  // 2️⃣ Fetch all reviews for this cleaner
+  const reviews = await prisma.rating.findMany({
+    where: { cleanerId: id },
+    select: {
+      id: true,
+      rating: true,
+      message: true, // ✅ corrected
+      createdAt: true,
+      owner: { // reviewer info
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          profileImage: true,
+        },
+      },
+    },
+  });
+
+  const totalReviews = reviews.length;
+
+  // 3️⃣ Calculate average rating and Bayesian weighted rating
+  const R = totalReviews > 0
+    ? reviews.reduce((sum, r) => sum + r.rating, 0) / totalReviews
+    : 0;
+
+  const allRatings = await prisma.rating.findMany({ select: { rating: true } });
+  const C = allRatings.length > 0
+    ? allRatings.reduce((sum, r) => sum + r.rating, 0) / allRatings.length
+    : 0;
+
+  const m = 5;
+  const weightedRating = totalReviews > 0
+    ? (totalReviews / (totalReviews + m)) * R + (m / (totalReviews + m)) * C
+    : 0;
+
+  // 4️⃣ Return response
+  return {
+    cleaner: user,
+    ratingSummary: {
+      totalReviews,
+      avgRating: parseFloat(R.toFixed(1)),
+      weightedRating: parseFloat(weightedRating.toFixed(2)),
+    },
+    reviews,
+  };
 };
+
 
 const CleanerStats = async (userId: string) => {
   const cleaner = await prisma.cleaner.findUnique({

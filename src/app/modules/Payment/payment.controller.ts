@@ -12,7 +12,7 @@ const CreateOwnerPayment = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: "Payment intent created successfully",
+    message: "Payment created successfully",
     data: result,
   });
 });
