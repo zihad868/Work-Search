@@ -75,7 +75,7 @@ const CreatePaymentIntent = async (
       });
 
       // Create payment record
-      await tx.offerPayment.create({
+      await tx.ownerPayment.create({
         data: {
           offerId: offerId,
           senderId: userId,
@@ -140,7 +140,7 @@ const RetriveOwnerTransaction = async (
     paginationHelpers.calculatePagination(options);
   const { searchTerm, price } = filters;
 
-  const andConditions: Prisma.OfferPaymentWhereInput[] = [{ senderId: userId }];
+  const andConditions: Prisma.OwnerPaymentWhereInput[] = [{ senderId: userId }];
 
   if (price) {
     andConditions.push({
@@ -151,7 +151,7 @@ const RetriveOwnerTransaction = async (
   const whereConditions =
     andConditions.length > 0 ? { AND: andConditions } : {};
 
-  const payment = await prisma.offerPayment.findMany({
+  const payment = await prisma.ownerPayment.findMany({
     where: {
       ...whereConditions,
     },
@@ -165,7 +165,7 @@ const RetriveOwnerTransaction = async (
           },
   });
 
-  const total = await prisma.offerPayment.count({
+  const total = await prisma.ownerPayment.count({
     where: {
       AND: andConditions,
     },

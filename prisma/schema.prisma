@@ -124,8 +124,8 @@ model User {
   receiverCalls    Call[]      @relation("receiverCalls")
 
   // Offer Payment
-  paymentSender    OfferPayment[] @relation("paymentSender")
-  paymentReceiver  OfferPayment[] @relation("paymentReceiver")
+  paymentSender    OwnerPayment[] @relation("paymentSender")
+  paymentReceiver  OwnerPayment[] @relation("paymentReceiver")
   
 
 
@@ -261,7 +261,7 @@ model Offer {
 
 
   rating            Rating[]
-  offerPayment      OfferPayment[]
+  offerPayment      OwnerPayment[]
 
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
@@ -306,7 +306,7 @@ model Banner{
 }
 
 
-model OfferPayment {
+model OwnerPayment {
   id            String    @id @default(cuid())
   offerId       String    @unique
   senderId      String
@@ -321,5 +321,5 @@ model OfferPayment {
   updatedAt DateTime  @updatedAt
 
 
-  @@map("offerPayments")
+  @@map("ownerPayments")
 }
