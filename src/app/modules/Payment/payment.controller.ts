@@ -6,9 +6,9 @@ import { PaymentServices } from "./payment.service";
 import pick from "../../../shared/pick";
 import { paginationFields } from "../../../constants/pagination";
 
-const CreatePaymentIntent = catchAsync(async (req: Request, res: Response) => {
+const CreateOwnerPayment = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user.id;
-  const result = await PaymentServices.CreatePaymentIntent(userId, req.body);
+  const result = await PaymentServices.CreateOwnerPayment(userId, req.body);
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
@@ -52,7 +52,7 @@ const RetriveOwnerTransaction = catchAsync(
 );
 
 export const PaymentController = {
-  CreatePaymentIntent,
+  CreateOwnerPayment,
   StripeGenerateOnboardingLink,
   RetriveOwnerTransaction,
 };

@@ -12,7 +12,7 @@ import { Offer, PaymentStatus, Prisma } from "@prisma/client";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 
-const CreatePaymentIntent = async (
+const CreateOwnerPayment = async (
   userId: string,
   payload: ICardPaymentDetails
 ) => {
@@ -182,7 +182,7 @@ const RetriveOwnerTransaction = async (
 };
 
 export const PaymentServices = {
-  CreatePaymentIntent,
+  CreateOwnerPayment,
   StripeGenerateOnboardingLink,
   RetriveOwnerTransaction,
 };

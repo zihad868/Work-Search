@@ -12,9 +12,9 @@ router.get(
 );
 
 router.post(
-  "/create-payment-intent",
+  "/create-owner-payment",
   auth(),
-  PaymentController.CreatePaymentIntent
+  PaymentController.CreateOwnerPayment
 );
 
 router.get(
