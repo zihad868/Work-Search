@@ -5,7 +5,6 @@ import emailSender from "../../emailSender/emailSender";
 import ApiError from "../../../errors/ApiErrors";
 import httpStatus from "http-status";
 
-
 export const updateStripeAccount = async (stripeAccountId: string) => {
   try {
     // Fetch Stripe account details
@@ -29,7 +28,8 @@ export const updateStripeAccount = async (stripeAccountId: string) => {
             id: cleaner.userId,
           },
           data: {
-            profileCompleted: true,
+            stripePayoutsEnabled: true,
+            stripeDetailsSubmitted: true,
           },
         });
       }

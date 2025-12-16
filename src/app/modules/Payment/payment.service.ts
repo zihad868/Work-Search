@@ -194,7 +194,7 @@ const TransferBalance = async (ownerId: string, offerId: string) => {
   }
 
   if (offer.paymentStatus !== PaymentStatus.COMPLETED) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Payment not completed");
+    throw new ApiError(httpStatus.BAD_REQUEST, "You don't pay for this offer");
   }
 
   if (offer.receiverId !== ownerId) {

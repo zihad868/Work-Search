@@ -343,6 +343,13 @@ const sendOffer = async (
     return;
   }
 
+  if (!sender.stripeDetailsSubmitted && !sender.stripePayoutsEnabled) {
+    console.log("Setup stripe first");
+    senderUnableToCreateOffer(senderId);
+    // throw new ApiError(httpStatus.FORBIDDEN, "You are unable to send offer without admin approval")
+    return;
+  }
+
   const chat = await getOrCreateChat(senderId, receiverId);
 
   const newOffer = await prisma.offer.create({
