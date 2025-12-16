@@ -857,6 +857,8 @@ const getCleanerProfile = async (email: string) => {
       fcmToken: true,
       lastSeen: true,
       isOnline: true,
+      stripePayoutsEnabled: true,
+      stripeDetailsSubmitted: true,
       cleaners: {
         select: {
           loacation: true,
@@ -868,6 +870,7 @@ const getCleanerProfile = async (email: string) => {
           license: true,
           rate: true,
           businessImages: true,
+          wallet: true,
         },
       },
     },
