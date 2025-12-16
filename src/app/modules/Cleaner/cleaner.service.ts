@@ -2,6 +2,8 @@ import { OfferStatus, Prisma, ServiceCategory, UserRole } from "@prisma/client";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 import prisma from "../../../shared/prisma";
+import ApiError from "../../../errors/ApiErrors";
+import httpStatus from "http-status";
 
 const getCleaner = async (
   filters: {
@@ -134,6 +136,21 @@ const getCleanerById = async (id: string) => {
 };
 
 const CleanerStats = async (userId: string) => {
+  const cleaner = await prisma.cleaner.findUnique({
+    where: { userId },
+    include: {
+      user: {
+        include: {
+          cleaners: true,
+        },
+      },
+    },
+  });
+
+  if (!cleaner) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Cleaner not found");
+  }
+
   const totalOrder = await prisma.offer.count({
     where: {
       senderId: userId,
@@ -161,6 +178,7 @@ const CleanerStats = async (userId: string) => {
   });
 
   return {
+    balance: cleaner.user.cleaners[0].wallet,
     totalOrder,
     activeOrder,
     completedOrder,

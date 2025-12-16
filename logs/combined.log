@@ -591,3 +591,5 @@
 {"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-16 08:16:24"}
 {"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-16 08:16:29"}
 {"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner-by-id/cmj6mokz70004tcug23d9tep6","service":"default-service-name","timestamp":"2025-12-16 08:16:38"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner-by-id/cmj6mokz70004tcug23d9tep6","service":"default-service-name","timestamp":"2025-12-16 08:16:55"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner-by-id/cmj6mokz70004tcug23d9tep6","service":"default-service-name","timestamp":"2025-12-16 08:16:57"}
