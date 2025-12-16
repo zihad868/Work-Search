@@ -194,7 +194,6 @@ const getCleanerById = async (id: string) => {
     cleaner: user,
     ratingSummary: {
       totalReviews,
-      avgRating: parseFloat(R.toFixed(1)),
       weightedRating: parseFloat(weightedRating.toFixed(2)),
     },
     reviews,
