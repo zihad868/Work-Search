@@ -593,3 +593,14 @@
 {"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner-by-id/cmj6mokz70004tcug23d9tep6","service":"default-service-name","timestamp":"2025-12-16 08:16:38"}
 {"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner-by-id/cmj6mokz70004tcug23d9tep6","service":"default-service-name","timestamp":"2025-12-16 08:16:55"}
 {"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner-by-id/cmj6mokz70004tcug23d9tep6","service":"default-service-name","timestamp":"2025-12-16 08:16:57"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-16 08:25:49"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/cleaner-profile","service":"default-service-name","timestamp":"2025-12-16 08:26:02"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/cleaner-stats","service":"default-service-name","timestamp":"2025-12-16 08:26:14"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/create-payment-intent","service":"default-service-name","timestamp":"2025-12-16 08:27:58"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-16 08:28:04"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-16 08:29:04"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-16 08:29:43"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/admin/approved/cmj7yrvcp0000tc2sqe25e56x","service":"default-service-name","timestamp":"2025-12-16 08:34:10"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-16 08:50:41"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/auth/update-cleaner","service":"default-service-name","timestamp":"2025-12-16 08:51:43"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/auth/update-cleaner","service":"default-service-name","timestamp":"2025-12-16 08:55:17"}

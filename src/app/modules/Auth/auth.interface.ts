@@ -47,6 +47,8 @@ export type IUpdateCleaner = {
   license?: string;
   rate?: string;
   businessImages?: string[];
+  longitude?: string;
+  latitude?: string;
 };
 
 export interface IGoogleLogin {

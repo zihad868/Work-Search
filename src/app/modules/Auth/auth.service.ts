@@ -363,6 +363,8 @@ const updateCleaner = async (userId: string, payload: IUpdateCleaner) => {
             ...(payload.businessImages && {
               businessImages: payload.businessImages,
             }),
+            ...(payload.latitude && { latitude: payload.latitude }),
+            ...(payload.longitude && { longitude: payload.longitude }),
           },
         },
       },
@@ -390,6 +392,8 @@ const updateCleaner = async (userId: string, payload: IUpdateCleaner) => {
     license: cleanerData?.license ?? null,
     rate: cleanerData?.rate ?? null,
     businessImages: cleanerData?.businessImages ?? [],
+    longitude: cleanerData?.longitude ?? null,
+    latitude: cleanerData?.latitude ?? null,
   };
 };
 
@@ -994,7 +998,7 @@ export const AuthServices = {
   resetPassword,
   updateOwner,
   updateCleaner,
-  resendOtp
+  resendOtp,
 };
 
 /*

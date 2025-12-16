@@ -55,10 +55,7 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
 
   const totalChats = await prisma.chat.count({
     where: {
-      OR: [
-        { user1Id: userId },
-        { user2Id: userId },
-      ],
+      OR: [{ user1Id: userId }, { user2Id: userId }],
     },
   });
 
@@ -69,27 +66,27 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
       messages: {
         where: {
           receiverId: userId,
-          messageStatus: { not: 'READ' }
+          messageStatus: { not: "READ" },
         },
-        select: { id: true }
+        select: { id: true },
       },
       // UNREAD COUNTS - offers where user is receiver and not read
       offers: {
         where: {
           receiverId: userId,
-          isRead: false
+          isRead: false,
         },
-        select: { id: true }
+        select: { id: true },
       },
       // UNREAD COUNTS - calls where user is receiver and pending/missed
       calls: {
         where: {
           receiverId: userId,
-          status: { in: ['PENDING', 'MISSED'] }
+          status: { in: ["PENDING", "MISSED"] },
         },
-        select: { id: true }
+        select: { id: true },
       },
-      
+
       // Get other user info
       user1: {
         select: {
@@ -98,8 +95,8 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
           lastName: true,
           profileImage: true,
           isOnline: true,
-          lastSeen: true
-        }
+          lastSeen: true,
+        },
       },
       user2: {
         select: {
@@ -108,13 +105,13 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
           lastName: true,
           profileImage: true,
           isOnline: true,
-          lastSeen: true
-        }
-      }
+          lastSeen: true,
+        },
+      },
     },
     skip,
     take: limit,
-    orderBy: { updatedAt: 'desc' }
+    orderBy: { updatedAt: "desc" },
   });
 
   // Fetch last activity for each chat
@@ -123,70 +120,76 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
       const [lastMessage, lastOffer, lastCall] = await Promise.all([
         prisma.message.findFirst({
           where: { chatId: chat.id },
-          orderBy: { createdAt: 'desc' },
-          select: { 
+          orderBy: { createdAt: "desc" },
+          select: {
             id: true,
-            message: true, 
+            message: true,
             messageType: true,
             fileUrls: true,
-            createdAt: true, 
-            senderId: true 
-          }
+            createdAt: true,
+            senderId: true,
+          },
         }),
         prisma.offer.findFirst({
           where: { chatId: chat.id },
-          orderBy: { createdAt: 'desc' },
-          select: { 
+          orderBy: { createdAt: "desc" },
+          select: {
             id: true,
-            title: true, 
+            title: true,
             status: true,
-            createdAt: true, 
-            senderId: true 
-          }
+            createdAt: true,
+            senderId: true,
+          },
         }),
         prisma.call.findFirst({
           where: { chatId: chat.id },
-          orderBy: { createdAt: 'desc' },
-          select: { 
+          orderBy: { createdAt: "desc" },
+          select: {
             id: true,
-            status: true, 
+            status: true,
             createdAt: true,
-            senderId: true
-          }
-        })
+            senderId: true,
+          },
+        }),
       ]);
 
       // Determine which is the most recent activity
       const activities = [
-        lastMessage && { 
-          type: 'message' as const, 
+        lastMessage && {
+          type: "message" as const,
           id: lastMessage.id,
-          content: lastMessage.message || (lastMessage.fileUrls.length > 0 ? '📎 Attachment' : 'Message'),
+          content:
+            lastMessage.message ||
+            (lastMessage.fileUrls.length > 0 ? "📎 Attachment" : "Message"),
           messageType: lastMessage.messageType,
           senderId: lastMessage.senderId,
-          createdAt: lastMessage.createdAt 
+          createdAt: lastMessage.createdAt,
         },
-        lastOffer && { 
-          type: 'offer' as const, 
+        lastOffer && {
+          type: "offer" as const,
           id: lastOffer.id,
           content: lastOffer.title,
           status: lastOffer.status,
           senderId: lastOffer.senderId,
-          createdAt: lastOffer.createdAt 
+          createdAt: lastOffer.createdAt,
         },
-        lastCall && { 
-          type: 'call' as const, 
+        lastCall && {
+          type: "call" as const,
           id: lastCall.id,
           content: `Call ${lastCall.status.toLowerCase()}`,
           status: lastCall.status,
           senderId: lastCall.senderId,
-          createdAt: lastCall.createdAt 
-        }
-      ].filter((activity): activity is NonNullable<typeof activity> => activity !== null && activity !== undefined);
+          createdAt: lastCall.createdAt,
+        },
+      ].filter(
+        (activity): activity is NonNullable<typeof activity> =>
+          activity !== null && activity !== undefined
+      );
 
-      const lastActivity = activities.sort((a, b) => 
-        b.createdAt.getTime() - a.createdAt.getTime()
-      )[0] || null;
+      const lastActivity =
+        activities.sort(
+          (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
+        )[0] || null;
 
       // Determine the other user (not the current user)
       const otherUser = chat.user1Id === userId ? chat.user2 : chat.user1;
@@ -197,24 +200,24 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
         user2Id: chat.user2Id,
         createdAt: chat.createdAt,
         updatedAt: chat.updatedAt,
-        
-        //Sender 
+
+        //Sender
         sender: {
           id: otherUser.id,
           firstName: otherUser.firstName,
           lastName: otherUser.lastName,
           profileImage: otherUser.profileImage,
           isOnline: otherUser.isOnline,
-          lastSeen: otherUser.lastSeen
+          lastSeen: otherUser.lastSeen,
         },
-        
+
         // Last activity
         lastMessage: lastActivity,
-        
+
         // Unread counts
         unread: {
-          total: chat.messages.length + chat.offers.length + chat.calls.length
-        }
+          total: chat.messages.length + chat.offers.length + chat.calls.length,
+        },
       };
     })
   );
@@ -223,7 +226,7 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
     total: totalChats,
     page,
     limit,
-    chats: chatsWithLastActivity
+    chats: chatsWithLastActivity,
   };
 };
 
@@ -325,21 +328,20 @@ const sendOffer = async (
   estimatedWorkTime: string,
   location: string
 ) => {
-
   const sender = await prisma.user.findUnique({
     where: { id: senderId },
   });
 
-  if(!sender){
-    throw new ApiError(httpStatus.NOT_FOUND, "Sender not found")
+  if (!sender) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Sender not found");
   }
 
   if (sender.adminApproped === false) {
-    senderUnableToCreateOffer(senderId)
+    console.log("Wait for admin approped");
+    senderUnableToCreateOffer(senderId);
     // throw new ApiError(httpStatus.FORBIDDEN, "You are unable to send offer without admin approval")
     return;
   }
-
 
   const chat = await getOrCreateChat(senderId, receiverId);
 
@@ -365,8 +367,11 @@ const sendOffer = async (
   };
 };
 
-
-const AcceptOrRejectOffer = async (ownerId: string,offerId: string, status: OfferStatus) => {
+const AcceptOrRejectOffer = async (
+  ownerId: string,
+  offerId: string,
+  status: OfferStatus
+) => {
   const offer = await prisma.offer.findUnique({
     where: { id: offerId },
   });
@@ -375,10 +380,9 @@ const AcceptOrRejectOffer = async (ownerId: string,offerId: string, status: Offe
     throw new Error("Offer not found");
   }
 
-
-   if(offer.receiverId !== ownerId){
+  if (offer.receiverId !== ownerId) {
     throw new Error("You are not authorized to accept this offer");
-   }
+  }
 
   const updatedOffer = await prisma.offer.update({
     where: { id: offerId },
@@ -387,7 +391,6 @@ const AcceptOrRejectOffer = async (ownerId: string,offerId: string, status: Offe
 
   return updatedOffer;
 };
-
 
 export const ChatServices = {
   sendMessage,
