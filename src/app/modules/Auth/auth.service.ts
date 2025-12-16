@@ -854,6 +854,7 @@ const getCleanerProfile = async (email: string) => {
       isOnline: true,
       stripePayoutsEnabled: true,
       stripeDetailsSubmitted: true,
+      adminApproped: true,
       cleaners: {
         select: {
           loacation: true,
