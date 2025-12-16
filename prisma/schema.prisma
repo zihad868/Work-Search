@@ -91,7 +91,7 @@ model User {
   otpExpiresAt     DateTime?
   isVerified       Boolean   @default(false)
 
-  stripeCustomerId       String?
+  stripeAccountId        String?
   stripePayoutsEnabled   Boolean? @default(false)
   stripeDetailsSubmitted Boolean? @default(false)
   provider               String?
@@ -163,7 +163,6 @@ model Cleaner {
   businessImages      String[]
   latitude            String?
   longitude           String?
-  stripeAccountId     String?
   wallet              Float @default(0)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

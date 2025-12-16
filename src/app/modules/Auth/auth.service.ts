@@ -82,6 +82,15 @@ const registration = async (payload: IRegisterOwner) => {
       const randomOtp = Math.floor(1000 + Math.random() * 9000).toString();
       const otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
 
+      const stripe_accountId = await createStripeAccount(payload.email);
+
+      if (!stripe_accountId) {
+        throw new ApiError(
+          httpStatus.BAD_REQUEST,
+          "Stripe account creation failed"
+        );
+      }
+
       console.log("OTP", randomOtp);
 
       if (payload.role === UserRole.OWNER) {
@@ -99,6 +108,7 @@ const registration = async (payload: IRegisterOwner) => {
             adminApproped: true,
             profileCompleted: true,
             fcmToken: payload.fcmToken,
+            stripeAccountId: stripe_accountId,
             // Create Owner
             owners: {
               create: {},
@@ -120,15 +130,6 @@ const registration = async (payload: IRegisterOwner) => {
             "OTP sent! Please verify your email to complete registration.",
         };
       } else if (payload.role === UserRole.CLEANER) {
-        const stripe_accountId = await createStripeAccount(payload.email);
-
-        if (!stripe_accountId) {
-          throw new ApiError(
-            httpStatus.BAD_REQUEST,
-            "Stripe account creation failed"
-          );
-        }
-
         const user = await tx.user.create({
           data: {
             firstName: payload.firstName,
@@ -141,10 +142,11 @@ const registration = async (payload: IRegisterOwner) => {
             otp: randomOtp,
             otpExpiresAt: otpExpiry,
             fcmToken: payload.fcmToken,
+            stripeAccountId: stripe_accountId,
             // Create Cleaner
             cleaners: {
               create: {
-                stripeAccountId: stripe_accountId,
+                // stripeAccountId: stripe_accountId,
               },
             },
           },
@@ -657,12 +659,22 @@ const loginWithGoogle = async (payload: IGoogleLogin) => {
 
   if (!userData) {
     const user = await prisma.$transaction(async (TX) => {
+      const stripe_accountId = await createStripeAccount(payload.email);
+
+      if (!stripe_accountId) {
+        throw new ApiError(
+          httpStatus.BAD_REQUEST,
+          "Stripe account creation failed"
+        );
+      }
+
       const newUser = await TX.user.create({
         data: {
           ...(payload.firstName && { firstName: payload.firstName }),
           ...(payload.lastName && { lastName: payload.lastName }),
           ...(payload.profileImage && { profileImage: payload.profileImage }),
           ...(payload.fcmToken && { fcmToken: payload.fcmToken }),
+          stripeAccountId: stripe_accountId,
           role: payload.role,
           email: payload.email,
           isVerified: true,
@@ -677,26 +689,9 @@ const loginWithGoogle = async (payload: IGoogleLogin) => {
           },
         });
       } else if (payload.role === UserRole.CLEANER) {
-        const stripe_accountId = await createStripeAccount(payload.email);
-
-        if (!stripe_accountId) {
-          throw new ApiError(
-            httpStatus.BAD_REQUEST,
-            "Stripe account creation failed"
-          );
-        }
-
-        if (!stripe_accountId) {
-          throw new ApiError(
-            httpStatus.BAD_REQUEST,
-            "Stripe account creation failed"
-          );
-        }
-
         await TX.cleaner.create({
           data: {
             userId: newUser.id,
-            stripeAccountId: stripe_accountId,
           },
         });
       }
