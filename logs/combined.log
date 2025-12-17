@@ -817,3 +817,4 @@
 {"level":"info","message":"Incoming request: GET /api/v1/admin/get-cleaners","service":"default-service-name","timestamp":"2025-12-17 15:17:52"}
 {"level":"info","message":"Incoming request: GET /api/v1/admin/admin-stats","service":"default-service-name","timestamp":"2025-12-17 15:27:17"}
 {"level":"info","message":"Incoming request: GET /api/v1/admin/admin-stats","service":"default-service-name","timestamp":"2025-12-17 15:28:18"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-17 16:04:22"}
