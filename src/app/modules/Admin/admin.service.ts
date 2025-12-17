@@ -221,6 +221,7 @@ const AdminStats = async () => {
   const users = await prisma.user.count({
     where: {
       status: { not: UserStatus.DELETED },
+      role: { not: UserRole.ADMIN },
     },
   });
 
