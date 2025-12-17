@@ -782,3 +782,9 @@
 {"level":"info","message":"Incoming request: POST /api/v1/support/request-support","service":"default-service-name","timestamp":"2025-12-17 12:44:30"}
 {"level":"info","message":"Incoming request: POST /api/v1/support/request-support","service":"default-service-name","timestamp":"2025-12-17 12:45:13"}
 {"level":"info","message":"Incoming request: GET /api/v1/support/get-support","service":"default-service-name","timestamp":"2025-12-17 12:45:38"}
+{"level":"info","message":"Incoming request: GET /api/v1/support/get-support","service":"default-service-name","timestamp":"2025-12-17 12:45:52"}
+{"level":"info","message":"Incoming request: POST /api/v1/support/request-support","service":"default-service-name","timestamp":"2025-12-17 12:45:59"}
+{"level":"info","message":"Incoming request: GET /api/v1/support/get-support","service":"default-service-name","timestamp":"2025-12-17 12:46:04"}
+{"level":"info","message":"Incoming request: GET /api/v1/support/get-support?page=1&limit=2","service":"default-service-name","timestamp":"2025-12-17 12:46:12"}
+{"level":"info","message":"Incoming request: GET /api/v1/support/get-support?page=1&limit=1","service":"default-service-name","timestamp":"2025-12-17 12:46:18"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner-by-id/cmj6mokz70004tcug23d9tep6","service":"default-service-name","timestamp":"2025-12-17 12:47:28"}

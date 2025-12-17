@@ -146,6 +146,7 @@ const getCleanerById = async (id: string) => {
           businessDescription: true,
           businessLocation: true,
           rate: true,
+          businessImages: true,
         },
       },
     },
