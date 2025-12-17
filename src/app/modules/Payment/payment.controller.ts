@@ -53,8 +53,10 @@ const RetriveOwnerTransaction = catchAsync(
 
 const TransferBalance = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user.id;
-  const offerId = req.params.offerId;
-  const result = await PaymentServices.TransferBalance(userId, offerId);
+  const { amount } = req.body;
+  
+  const result = await PaymentServices.TransferBalance(userId, amount);
+
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,

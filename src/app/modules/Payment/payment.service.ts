@@ -181,28 +181,11 @@ const RetriveOwnerTransaction = async (
   };
 };
 
-const TransferBalance = async (ownerId: string, offerId: string) => {
-  const offer = await prisma.offer.findUnique({
-    where: {
-      id: offerId,
-    },
-  });
-
-  if (!offer) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Offer not found");
-  }
-
-  if (offer.paymentStatus !== PaymentStatus.COMPLETED) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "You don't pay for this offer");
-  }
-
-  if (offer.receiverId !== ownerId) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Unauthorized to access");
-  }
+const TransferBalance = async (cleanerId: string, amount: number) => {
 
   const cleaner = await prisma.user.findUnique({
     where: {
-      id: offer.senderId,
+      id: cleanerId,
     },
     include: {
       cleaners: true,
@@ -213,33 +196,45 @@ const TransferBalance = async (ownerId: string, offerId: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Cleaner not found");
   }
 
-  if (cleaner?.profileCompleted === false) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Profile not completed");
+  if (!cleaner.stripeDetailsSubmitted && !cleaner.stripePayoutsEnabled) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Stripe account not completed");
   }
 
-  const owner = await prisma.user.findUnique({
-    where: {
-      id: ownerId,
-    },
-    include: {
-      owners: true,
-    },
-  });
-
-  if (!owner) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Owner not found");
-  }
-
-  if (offer.price > owner.owners[0]?.wallet) {
+  if (cleaner.cleaners[0]?.wallet < amount) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Insufficient balance");
   }
 
+
+
   const transfer = await BalanceTransferCleaner(
-    offer.price,
+    amount,
     cleaner.stripeAccountId || ""
   );
 
-  console.log(transfer);
+  if (transfer.id) {
+    // If Clener need to update wallet
+    await prisma.cleaner.update({
+      where: {
+        userId: cleanerId,
+      },
+      data: {
+        wallet: {
+          decrement: amount,
+        },
+      },
+    });
+  
+    // Create transfer record
+    await prisma.cleanerPayment.create({
+      data: {
+        userId: cleanerId,
+        price: amount,
+        transferId: transfer.id,
+      },
+    });
+  }
+
+  return transfer;
 };
 
 export const PaymentServices = {

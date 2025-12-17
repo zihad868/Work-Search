@@ -24,7 +24,7 @@ router.post(
 );
 
 router.post(
-  "/transfer-balance/:offerId",
+  "/transfer-balance",
   auth(UserRole.OWNER),
   PaymentController.TransferBalance
 );

@@ -131,8 +131,7 @@ model User {
 
 
   // Cleaner Offer Payment
-  clenerPaymentSender      CleanerPayment[]     @relation("clenerPaymentSender")
-  clenerPaymentReceiver    CleanerPayment[]     @relation("clenerPaymentReceiver")
+  cleanerPayment   CleanerPayment[]
 
   @@map("users")
 }
@@ -265,7 +264,6 @@ model Offer {
 
   rating            Rating[]
   ownerPayment      OwnerPayment[]
-  cleanerPayment   CleanerPayment[]
 
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
@@ -331,14 +329,11 @@ model OwnerPayment {
 
 model CleanerPayment {
   id            String    @id @default(cuid())
-  offerId       String    @unique
-  senderId      String
-  receiverId    String
+  userId        String
   price         Float
-
-  sender        User          @relation("clenerPaymentSender", fields: [senderId], references: [id], onDelete: Cascade)
-  receiver      User          @relation("clenerPaymentReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
-  offer         Offer         @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  transferId    String
+  
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
