@@ -65,9 +65,21 @@ const AdminApproped = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const AdminStats = catchAsync(async (req: Request, res: Response) => {
+  const result = await AdminService.AdminStats();
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Admin stats retrieved successfully",
+    data: result,
+  });
+});
+
 export const AdminController = {
   allUsers,
   updateStatus,
   GetCleaners,
   AdminApproped,
+  AdminStats,
 };

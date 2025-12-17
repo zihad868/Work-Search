@@ -10,6 +10,7 @@ const singleUpload = upload.single("image");
 
 router.get("/get-users", AdminController.allUsers);
 router.get("/get-cleaners", AdminController.GetCleaners);
+router.get("/admin-stats", AdminController.AdminStats);
 
 router.patch(
   "/update-status/:id",
@@ -22,5 +23,7 @@ router.patch(
   // auth(UserRole.ADMIN),
   AdminController.AdminApproped
 );
+
+
 
 export const AdminRoutes = router;

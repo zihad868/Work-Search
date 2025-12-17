@@ -217,9 +217,39 @@ const AdminApproped = async (userId: string) => {
   return { message: "User status updated successfully" };
 };
 
+const AdminStats = async () => {
+  const users = await prisma.user.count({
+    where: {
+      status: { not: UserStatus.DELETED },
+    },
+  });
+
+  const cleaners = await prisma.user.count({
+    where: {
+      role: UserRole.CLEANER,
+      status: { not: UserStatus.DELETED },
+    },
+  });
+
+  const owners = await prisma.user.count({
+    where: {
+      role: UserRole.OWNER,
+      status: { not: UserStatus.DELETED },
+    },
+  });
+
+  return {
+    users,
+    cleaners,
+    owners,
+    AdminStats
+  };
+};
+
 export const AdminService = {
   allUsers,
   updateStatus,
-  AdminApproped,
-  GetCleaners
+  AdminApproped,  
+  GetCleaners,
+  AdminStats
 };

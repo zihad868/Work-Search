@@ -813,3 +813,5 @@
 {"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-17 15:12:51"}
 {"level":"info","message":"Incoming request: GET /api/v1/admin/get-cleaners","service":"default-service-name","timestamp":"2025-12-17 15:13:13"}
 {"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-17 15:15:56"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-17 15:17:26"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-cleaners","service":"default-service-name","timestamp":"2025-12-17 15:17:52"}
