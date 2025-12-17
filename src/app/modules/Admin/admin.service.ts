@@ -111,7 +111,6 @@ const GetCleaners = async (
     });
   }
 
-
   const whereConditions =
     andConditions.length > 0 ? { AND: andConditions } : {};
 
