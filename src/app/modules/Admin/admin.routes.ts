@@ -11,6 +11,7 @@ const singleUpload = upload.single("image");
 router.get("/get-users",auth(UserRole.ADMIN), AdminController.allUsers);
 router.get("/get-cleaners",auth(UserRole.ADMIN), AdminController.GetCleaners);
 router.get("/admin-stats",auth(UserRole.ADMIN), AdminController.AdminStats);
+router.get("/get-refund-requests", AdminController.getRefundRequests); // auth(UserRole.ADMIN)
 
 router.patch(
   "/update-status/:id",

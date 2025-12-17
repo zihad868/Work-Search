@@ -76,10 +76,30 @@ const AdminStats = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getRefundRequests = catchAsync(async (req: Request, res: Response) => {
+  const options = pick(req.query, paginationFields);
+  const filters = pick(req.query, [
+    "searchTerm",
+    "ownerStatus",
+    "cleanerStatus",
+  ]);
+
+  const result = await AdminService.getRefundRequests(filters, options);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Refund requests retrieved successfully",
+    meta: result.meta,
+    data: result.data,
+  });
+});
+
 export const AdminController = {
   allUsers,
   updateStatus,
   GetCleaners,
   AdminApproped,
   AdminStats,
+  getRefundRequests,
 };

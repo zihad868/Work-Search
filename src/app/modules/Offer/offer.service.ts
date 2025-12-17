@@ -289,6 +289,10 @@ const OwnerOfferCancel = async (ownerId: string, offerId: string) => {
     return { message: "You are not authorized to request refund for this offer." };
   }
 
+  if(offer.paymentStatus !== PaymentStatus.COMPLETED){
+    return { message: "You are not authorized to request refund for this offer." };
+  }
+
   const refundRequest = await prisma.refundRequest.create({
     data: {
       offerId: offerId,

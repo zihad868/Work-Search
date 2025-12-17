@@ -1,4 +1,4 @@
-import { UserRole, UserStatus } from "@prisma/client";
+import { Prisma, RefundStatus, UserRole, UserStatus } from "@prisma/client";
 import httpStatus from "http-status";
 import { Secret } from "jsonwebtoken";
 import config from "../../../config";
@@ -243,7 +243,161 @@ const AdminStats = async () => {
     users,
     cleaners,
     owners,
-    AdminStats
+  };
+};
+
+const getRefundRequests = async (
+  filters: {
+    searchTerm?: string;
+    ownerStatus?: RefundStatus;
+    cleanerStatus?: RefundStatus;
+  },
+  options: IPaginationOptions
+) => {
+  const { limit, page, skip, sortBy, sortOrder } =
+    paginationHelpers.calculatePagination(options);
+  const { searchTerm, ownerStatus, cleanerStatus } = filters;
+
+  const andConditions: Prisma.RefundRequestWhereInput[] = [];
+
+  if (searchTerm) {
+    andConditions.push({
+      OR: [
+        {
+          user: {
+            OR: [
+              { firstName: { contains: searchTerm, mode: "insensitive" } },
+              { lastName: { contains: searchTerm, mode: "insensitive" } },
+              { email: { contains: searchTerm, mode: "insensitive" } },
+              { phoneNumber: { contains: searchTerm, mode: "insensitive" } },
+            ],
+          },
+        },
+        {
+          offer: {
+            sender: {
+              owners: {
+                some: {
+                  OR: [
+                    { loacation: { contains: searchTerm, mode: "insensitive" } },
+                    {
+                      companyName: { contains: searchTerm, mode: "insensitive" },
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        },
+        {
+          offer: {
+            receiver: {
+              owners: {
+                some: {
+                  OR: [
+                    { loacation: { contains: searchTerm, mode: "insensitive" } },
+                    {
+                      companyName: { contains: searchTerm, mode: "insensitive" },
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        },
+      ],
+    });
+  }
+
+  if (ownerStatus) {
+    andConditions.push({
+      ownerStatus: ownerStatus,
+    });
+  }
+
+  if (cleanerStatus) {
+    andConditions.push({
+      cleanerStatus: cleanerStatus,
+    });
+  }
+
+  const whereConditions =
+    andConditions.length > 0 ? { AND: andConditions } : {};
+
+  const result = await prisma.refundRequest.findMany({
+    where: whereConditions,
+    select: {
+      id: true,
+      ownerStatus: true,
+      ownerAmount: true,
+      // cleanerStatus: true,
+      // cleanerAmount: true,
+      createdAt: true,
+      user: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          role: true,
+          phoneNumber: true,
+          dateOfBirth: true,
+          createdAt: true,
+        },
+      },
+      offer: {
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          price: true,
+          scheduledDate: true,
+          scheduledTime: true,
+          estimatedArrival: true,
+          estimatedWorkTime: true,
+          location: true,
+          beforeWorkPhoto: true,
+          afterWorkPhoto: true,
+          workStarted: true,
+          workFinished: true,
+          offerStatus: true,
+          paymentStatus: true,
+          // sender: {
+          //   select: {
+          //     id: true,
+          //     firstName: true,
+          //     lastName: true,
+          //     email: true,
+          //     role: true,
+          //     phoneNumber: true,
+          //     dateOfBirth: true,
+          //     createdAt: true,
+          //   },
+          // },
+        },
+      },
+    },
+    skip,
+    take: limit,
+    orderBy:
+      sortBy && sortOrder
+        ? { [sortBy]: sortOrder }
+        : {
+            createdAt: "desc",
+          },
+  });
+
+  const total = await prisma.refundRequest.count({
+    where: whereConditions,
+  });
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+    },
+    data: result,
   };
 };
 
@@ -252,5 +406,6 @@ export const AdminService = {
   updateStatus,
   AdminApproped,  
   GetCleaners,
-  AdminStats
+  AdminStats,
+  getRefundRequests,
 };
