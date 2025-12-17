@@ -9,6 +9,7 @@ const router = express.Router();
 const singleUpload = upload.single("image");
 
 router.get("/get-users", AdminController.allUsers);
+router.get("/get-cleaners", AdminController.GetCleaners);
 
 router.patch(
   "/update-status/:id",

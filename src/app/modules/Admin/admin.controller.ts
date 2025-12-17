@@ -22,6 +22,21 @@ const allUsers = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const GetCleaners = catchAsync(async (req: Request, res: Response) => {
+  const options = pick(req.query, paginationFields);
+  const filters = pick(req.query, ["searchTerm"]);
+
+  const result = await AdminService.GetCleaners(filters, options);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "All cleaners retrieved successfully",
+    meta: result.meta,
+    data: result.data,
+  });
+});
+
 const updateStatus = catchAsync(async (req: Request, res: Response) => {
   const userId = req.params.id;
   const status = req.body.status;
@@ -53,5 +68,6 @@ const AdminApproped = catchAsync(async (req: Request, res: Response) => {
 export const AdminController = {
   allUsers,
   updateStatus,
+  GetCleaners,
   AdminApproped,
 };

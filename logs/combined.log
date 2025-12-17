@@ -740,3 +740,14 @@
 {"level":"info","message":"Incoming request: GET /api/v1/offer/owner-offer","service":"default-service-name","timestamp":"2025-12-16 17:13:43"}
 {"level":"info","message":"Incoming request: POST /api/v1/owner/create-rating","service":"default-service-name","timestamp":"2025-12-16 17:13:57"}
 {"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner-by-id/cmj6mokz70004tcug23d9tep6","service":"default-service-name","timestamp":"2025-12-16 17:14:36"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-users?role=CLENER","service":"default-service-name","timestamp":"2025-12-17 09:36:07"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-users","service":"default-service-name","timestamp":"2025-12-17 09:36:14"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-users","service":"default-service-name","timestamp":"2025-12-17 09:36:17"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-users?role=CLENER","service":"default-service-name","timestamp":"2025-12-17 09:36:25"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-users","service":"default-service-name","timestamp":"2025-12-17 09:36:36"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-users?role=CLEANER","service":"default-service-name","timestamp":"2025-12-17 09:36:38"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-17 09:48:45"}
+{"level":"info","message":"Incoming request: POST /api/v1/payment/create-owner-payment","service":"default-service-name","timestamp":"2025-12-17 09:48:53"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/retrieve-owner-transactions?page=1&limit=1","service":"default-service-name","timestamp":"2025-12-17 09:48:59"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/retrieve-owner-transactions?page=1","service":"default-service-name","timestamp":"2025-12-17 09:49:03"}
+{"level":"info","message":"Incoming request: GET /api/v1/payment/retrieve-owner-transactions","service":"default-service-name","timestamp":"2025-12-17 09:49:07"}
