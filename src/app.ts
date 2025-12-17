@@ -14,7 +14,8 @@ const app: Application = express();
 
 export const corsOptions = {
   origin: [
-    "http://localhost:3000",
+    "http://localhost:6201",
+    "http://206.162.244.141:6201",
     "http://localhost:3001",
     "http://10.0.10.43:3000",
   ],
@@ -28,7 +29,6 @@ app.post(
   express.raw({ type: "application/json" }),
   webhookController.stripeWebhookHandler
 );
-
 
 // Middleware setup
 app.use(cors(corsOptions));
