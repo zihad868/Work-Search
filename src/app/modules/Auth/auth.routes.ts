@@ -24,6 +24,7 @@ router.post("/forgot-password", AuthController.forgetPassword);
 router.post("/resend-otp", AuthController.resendOtp);
 
 router.patch("/reset-password", auth(), AuthController.resetPassword);
+router.patch("/change-password", auth(), AuthController.changePassword);
 
 router.patch("/verify-otp", AuthController.verifyUserByOTP);
 

@@ -988,6 +988,50 @@ const logOutUser = async (email: string) => {
   });
 };
 
+
+const changePassword = async (userId: string, oldPassword: string, newPassword: string, repeatPassword: string) => {
+
+  const user = await prisma.user.findUniqueOrThrow({
+    where: {
+      id: userId,
+    },
+  });
+
+  if (!user.password) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "User has no password set (maybe logged in via social)"
+    );
+  }
+
+  const isPasswordMatch = await comparePassword(oldPassword, user.password);
+
+  if (!isPasswordMatch) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Old password is incorrect");
+  }
+
+  if (newPassword !== repeatPassword) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "New password and repeat password do not match");
+  }
+
+  const hashedPassword = await hashPassword(newPassword);
+
+  await prisma.user.update({
+    where: {
+      id: userId,
+    },
+    data: {
+      password: hashedPassword,
+    },
+  });
+
+  return {
+    message: "Password changed successfully",
+  };
+};
+
+
+
 export const AuthServices = {
   registration,
   verifyUserByOTP,
@@ -1002,6 +1046,7 @@ export const AuthServices = {
   updateOwner,
   updateCleaner,
   resendOtp,
+  changePassword
 };
 
 /*

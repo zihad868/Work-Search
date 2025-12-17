@@ -803,3 +803,10 @@
 {"level":"info","message":"Incoming request: PATCH /api/v1/support/update-support-status/cmj9ne4360001tcnonqi7nxtk","service":"default-service-name","timestamp":"2025-12-17 14:36:06"}
 {"level":"info","message":"Incoming request: PATCH /api/v1/support/update-support-status/cmj9ne4360001tcnonqi7nxtk","service":"default-service-name","timestamp":"2025-12-17 14:36:21"}
 {"level":"info","message":"Incoming request: GET /api/v1/support/get-support","service":"default-service-name","timestamp":"2025-12-17 14:36:27"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/change-password","service":"default-service-name","timestamp":"2025-12-17 14:48:30"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/auth/change-password","service":"default-service-name","timestamp":"2025-12-17 14:48:34"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/registration","service":"default-service-name","timestamp":"2025-12-17 14:49:42"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/auth/verify-otp","service":"default-service-name","timestamp":"2025-12-17 14:50:15"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/auth/change-password","service":"default-service-name","timestamp":"2025-12-17 14:50:59"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/auth/change-password","service":"default-service-name","timestamp":"2025-12-17 14:51:06"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/auth/change-password","service":"default-service-name","timestamp":"2025-12-17 14:52:03"}

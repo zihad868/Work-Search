@@ -282,6 +282,25 @@ const updateCleaner = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const changePassword = catchAsync(async (req: Request, res: Response) => {
+  const { oldPassword, newPassword, repeatPassword } = req.body;
+  const user = req.user;
+
+  const result = await AuthServices.changePassword(
+    user?.id,
+    oldPassword,
+    newPassword,
+    repeatPassword
+  );
+
+  sendResponse(res, {
+    success: true,
+    statusCode: 201,
+    message: "Password changed successfully",
+    data: result,
+  });
+});
+
 export const AuthController = {
   registration,
   verifyUserByOTP,
@@ -295,5 +314,6 @@ export const AuthController = {
   logOutUser,
   updateOwner,
   updateCleaner,
-  resendOtp
+  resendOtp,
+  changePassword
 };
