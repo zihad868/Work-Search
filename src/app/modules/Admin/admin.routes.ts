@@ -8,9 +8,9 @@ const router = express.Router();
 
 const singleUpload = upload.single("image");
 
-router.get("/get-users", AdminController.allUsers);
-router.get("/get-cleaners", AdminController.GetCleaners);
-router.get("/admin-stats", AdminController.AdminStats);
+router.get("/get-users",auth(UserRole.ADMIN), AdminController.allUsers);
+router.get("/get-cleaners",auth(UserRole.ADMIN), AdminController.GetCleaners);
+router.get("/admin-stats",auth(UserRole.ADMIN), AdminController.AdminStats);
 
 router.patch(
   "/update-status/:id",
@@ -20,7 +20,7 @@ router.patch(
 
 router.patch(
   "/approved/:id",
-  // auth(UserRole.ADMIN),
+  auth(UserRole.ADMIN),
   AdminController.AdminApproped
 );
 
