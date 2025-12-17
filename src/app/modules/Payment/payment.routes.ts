@@ -25,7 +25,7 @@ router.post(
 
 router.post(
   "/transfer-balance",
-  auth(UserRole.OWNER),
+  auth(UserRole.CLEANER),
   PaymentController.TransferBalance
 );
 

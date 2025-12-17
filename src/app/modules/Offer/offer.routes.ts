@@ -36,4 +36,10 @@ router.patch(
   OfferController.OwnerOfferCancel
 );
 
+router.patch(
+  "/owner-offer-complete/:id",
+  auth(UserRole.OWNER),
+  OfferController.OwnerOfferComplete
+);
+
 export const OfferRoutes = router;

@@ -1,4 +1,4 @@
-import { OfferStatus, Prisma, MessageType } from "@prisma/client";
+import { OfferStatus, Prisma, MessageType, PaymentStatus } from "@prisma/client";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import prisma from "../../../shared/prisma";
 import { paginationHelpers } from "../../../utils/paginationHelper";
@@ -294,10 +294,75 @@ const OwnerOfferCancel = async (id: string, ownerId: string) => {
   return { work };
 };
 
+
+const OwnerOfferComplete = async (offerId: string, ownerId: string) => {
+  const offer = await prisma.offer.findUnique({
+    where: { id: offerId },
+  });
+
+  if (!offer) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Offer not found");
+  }
+
+  if (offer.receiverId !== ownerId) {
+    throw new ApiError(
+      httpStatus.UNAUTHORIZED,
+      "You are not able to complete this order"
+    );
+  }
+
+  if(offer.paymentStatus !== PaymentStatus.COMPLETED){
+    throw new ApiError(httpStatus.BAD_REQUEST, "Order not paid");
+  }
+
+  if (offer.offerStatus === OfferStatus.COMPLETED) {
+    return { message: "Order already completed" };
+  }
+
+  const result = await prisma.$transaction(async (tx) => {
+    // 1️⃣ Mark offer completed
+    const work = await tx.offer.update({
+      where: { id: offer.id },
+      data: {
+        offerStatus: OfferStatus.COMPLETED,
+      },
+    });
+
+    // 2️⃣ Credit cleaner wallet
+    await tx.cleaner.update({
+      where: { id: offer.senderId },
+      data: {
+        wallet: {
+          increment: offer.price, // cents preferred
+        },
+      },
+    });
+
+    return work;
+  });
+
+  // 🔔 Send socket notification (outside transaction)
+  try {
+    await sendSocketNotification(
+      offer.chatId,
+      offer.receiverId,
+      offer.senderId,
+      MessageType.COMPLETE_JOB,
+      "The owner has completed the job."
+    );
+  } catch (error) {
+    console.error("❌ Error sending COMPLETE_JOB notification:", error);
+  }
+
+  return { work: result };
+};
+
+
 export const OfferService = {
   CleanerOffer,
   OwnerOffer,
   WorkBeforeUploadImage,
   WorkAfterUploadImage,
   OwnerOfferCancel,
+  OwnerOfferComplete
 };

@@ -128,10 +128,25 @@ const OwnerOfferCancel = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const OwnerOfferComplete = catchAsync(async (req: Request, res: Response) => {
+  const offerId = req.params.id;
+  const ownerId = req.user.id;
+
+  const result = await OfferService.OwnerOfferComplete(offerId, ownerId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Successfully completed offer",
+    data: result,
+  });
+});
+
 export const OfferController = {
   CleanerOffer,
   OwnerOffer,
   WorkBeforeUploadImage,
   WorkAfterUploadImage,
   OwnerOfferCancel,
+  OwnerOfferComplete,
 };
