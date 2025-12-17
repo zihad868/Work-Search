@@ -185,6 +185,19 @@ export function initializeWebSocket(server: any) {
               })
             );
           }
+
+             // ===== LOAD Orders Chat List ===== //
+          if (data.type === "loadOrdersChatList") {
+            const { page = 1, limit = 20 } = data;
+            const response = await ChatServices.OrdersChatList(senderId, page, limit);
+
+            ws.send(
+              JSON.stringify({
+                type: "ordersChatList",
+                data: response,
+              })
+            );
+          }
           
 
 

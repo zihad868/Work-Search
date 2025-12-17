@@ -4,6 +4,14 @@ import ApiError from "../../../errors/ApiErrors";
 import httpStatus from "http-status";
 import { senderUnableToCreateOffer } from "../../../helpars/Socket/socketHelper";
 
+const ORDER_STATUSES: OfferStatus[] = [
+  "ACCEPTED",
+  "COMPLETED",
+  "CANCEL_REQUESTED",
+  "CANCELLED",
+];
+
+
 // --- Reusable Chat Finder/Creator ---
 const getOrCreateChat = async (senderId: string, receiverId: string) => {
   // console.log(senderId, receiverId);
@@ -230,6 +238,139 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
   };
 };
 
+const OrdersChatList = async (
+  userId: string,
+  page = 1,
+  limit = 10
+) => {
+  const skip = (page - 1) * limit;
+
+  const totalChats = await prisma.chat.count({
+    where: {
+      OR: [{ user1Id: userId }, { user2Id: userId }],
+      offers: {
+        some: {
+          offerStatus: { in: ORDER_STATUSES },
+        },
+      },
+    },
+  });
+
+  const chats = await prisma.chat.findMany({
+    where: {
+      OR: [{ user1Id: userId }, { user2Id: userId }],
+      offers: {
+        some: {
+          offerStatus: { in: ORDER_STATUSES },
+        },
+      },
+    },
+
+    include: {
+      // 🔥 Unread order count
+      offers: {
+        where: {
+          receiverId: userId,
+          isRead: false,
+          offerStatus: { in: ORDER_STATUSES },
+        },
+        select: { id: true },
+      },
+
+      user1: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          profileImage: true,
+          isOnline: true,
+          lastSeen: true,
+        },
+      },
+      user2: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          profileImage: true,
+          isOnline: true,
+          lastSeen: true,
+        },
+      },
+    },
+
+    skip,
+    take: limit,
+    orderBy: { updatedAt: "desc" },
+  });
+
+  const formattedChats = await Promise.all(
+    chats.map(async (chat) => {
+      // last order activity
+      const lastOffer = await prisma.offer.findFirst({
+        where: {
+          chatId: chat.id,
+          offerStatus: { in: ORDER_STATUSES },
+        },
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          title: true,
+          offerStatus: true,
+          createdAt: true,
+          senderId: true,
+        },
+      });
+
+      const otherUser = chat.user1Id === userId ? chat.user2 : chat.user1;
+
+      return {
+        id: chat.id,
+        user1Id: chat.user1Id,
+        user2Id: chat.user2Id,
+        createdAt: chat.createdAt,
+        updatedAt: chat.updatedAt,
+
+        sender: {
+          id: otherUser.id,
+          firstName: otherUser.firstName,
+          lastName: otherUser.lastName,
+          profileImage: otherUser.profileImage,
+          isOnline: otherUser.isOnline,
+          lastSeen: otherUser.lastSeen,
+        },
+
+        // 🔥 Order shown as lastMessage
+        lastMessage: lastOffer
+          ? {
+              type: "offer",
+              id: lastOffer.id,
+              content: lastOffer.title,
+              status: lastOffer.offerStatus,
+              senderId: lastOffer.senderId,
+              createdAt: lastOffer.createdAt,
+            }
+          : null,
+
+        unread: {
+          total: chat.offers.length,
+        },
+      };
+    })
+  );
+
+  return {
+    type: "chatList",
+    data: {
+      total: totalChats,
+      page,
+      limit,
+      chats: formattedChats,
+    },
+  };
+};
+
+
 const loadMessages = async (
   senderId: string,
   receiverId: string,
@@ -405,4 +546,5 @@ export const ChatServices = {
   loadMessages,
   sendOffer,
   AcceptOrRejectOffer,
+  OrdersChatList
 };
