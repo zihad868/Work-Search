@@ -328,6 +328,7 @@ const getRefundRequests = async (
     where: whereConditions,
     select: {
       id: true,
+      requestedById: true,
       ownerStatus: true,
       ownerAmount: true,
       // cleanerStatus: true,

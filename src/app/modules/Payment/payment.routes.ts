@@ -24,9 +24,15 @@ router.post(
 );
 
 router.post(
-  "/transfer-balance",
+  "/withdraw-cleaner-balance",
   auth(UserRole.CLEANER),
-  PaymentController.TransferBalance
+  PaymentController.withdrawCleanerBalance
+);
+
+router.post(
+  "/transfer-owner-balance",
+  auth(UserRole.ADMIN),
+  PaymentController.TransferOwnerBalance
 );
 
 export const PaymentRoutes = router;

@@ -109,7 +109,7 @@ export const updateStripeAccountStatus = async (stripeAccountId: string) => {
   }
 };
 
-export const BalanceTransferCleaner = async (
+export const BalanceTransfer = async (
   amount: number,
   cleanerStripeAccountId: string
 ) => {

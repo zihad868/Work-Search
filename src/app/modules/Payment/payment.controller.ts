@@ -51,11 +51,25 @@ const RetriveOwnerTransaction = catchAsync(
   }
 );
 
-const TransferBalance = catchAsync(async (req: Request, res: Response) => {
+const withdrawCleanerBalance = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user.id;
   const { amount } = req.body;
   
-  const result = await PaymentServices.TransferBalance(userId, amount);
+  const result = await PaymentServices.withdrawCleanerBalance(userId, amount);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Balance transfer successfully",
+    data: result,
+  });
+});
+
+
+const TransferOwnerBalance = catchAsync(async (req: Request, res: Response) => {
+  const { requestedById, offerId, amount } = req.body;
+  
+  const result = await PaymentServices.TransferOwnerBalance(requestedById, offerId, amount);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -69,5 +83,6 @@ export const PaymentController = {
   CreateOwnerPayment,
   StripeGenerateOnboardingLink,
   RetriveOwnerTransaction,
-  TransferBalance,
+  withdrawCleanerBalance,
+  TransferOwnerBalance
 };

@@ -265,7 +265,6 @@ const WorkAfterUploadImage = async (
 };
 
 const OwnerOfferCancel = async (ownerId: string, offerId: string) => {
-  console.log(ownerId, offerId);
   const existingRefund = await prisma.refundRequest.findUnique({
     where: {
       requestedById_offerId: {

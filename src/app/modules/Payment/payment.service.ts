@@ -1,7 +1,7 @@
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import {
-  BalanceTransferCleaner,
+  BalanceTransfer,
   checkPaymentStatus,
   createPaymentIntent,
   createStripeAccount,
@@ -10,7 +10,7 @@ import {
 } from "../../../helpars/stripe/stripe";
 import { ICardPaymentDetails } from "./payment.interface";
 import prisma from "../../../shared/prisma";
-import { Offer, OfferStatus, PaymentStatus, Prisma } from "@prisma/client";
+import { Offer, OfferStatus, PaymentStatus, Prisma, RefundStatus } from "@prisma/client";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 
@@ -182,7 +182,7 @@ const RetriveOwnerTransaction = async (
   };
 };
 
-const TransferBalance = async (cleanerId: string, amount: number) => {
+const withdrawCleanerBalance = async (cleanerId: string, amount: number) => {
 
   const cleaner = await prisma.user.findUnique({
     where: {
@@ -207,7 +207,7 @@ const TransferBalance = async (cleanerId: string, amount: number) => {
 
 
 
-  const transfer = await BalanceTransferCleaner(
+  const transfer = await BalanceTransfer(
     amount,
     cleaner.stripeAccountId || ""
   );
@@ -238,9 +238,68 @@ const TransferBalance = async (cleanerId: string, amount: number) => {
   return transfer;
 };
 
+const TransferOwnerBalance = async (requestedById: string, offerId: string, amount: number) => {
+    const existingRefund = await prisma.refundRequest.findUnique({
+    where: {
+      requestedById_offerId: {
+        requestedById: requestedById,
+        offerId: offerId,
+      },
+    },
+  });
+
+  if (!existingRefund) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Refund request not found");
+  }
+
+  const owner = await prisma.user.findUnique({
+    where: {
+      id: existingRefund.requestedById,
+    },
+    include: {
+      owners: true,
+    },
+  });
+
+  if (!owner) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Owner not found");
+  }
+
+  if (!owner.stripeDetailsSubmitted && !owner.stripePayoutsEnabled) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Stripe account not completed");
+  }
+
+
+  const transfer = await BalanceTransfer(
+    amount,
+    owner.stripeAccountId || ""
+  );
+
+  if (transfer.id) {
+
+      const ownerStatus =
+    amount === existingRefund.ownerAmount
+      ? RefundStatus.REFUNDED
+      : RefundStatus.PARTIAL_REFUNDED;
+
+    // Update Refund request
+    await prisma.refundRequest.update({
+      where: {
+      id: existingRefund.id
+      },
+      data: {
+        ownerStatus: ownerStatus,
+      },
+    });
+  }
+
+  return transfer;
+}
+
 export const PaymentServices = {
   CreateOwnerPayment,
   StripeGenerateOnboardingLink,
   RetriveOwnerTransaction,
-  TransferBalance,
+  withdrawCleanerBalance,
+  TransferOwnerBalance
 };
