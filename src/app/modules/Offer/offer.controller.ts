@@ -40,6 +40,17 @@ const OwnerOffer = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const SingleOffer = catchAsync(async (req: Request, res: Response) => {
+  const id = req.params.id;
+  const result = await OfferService.SingleOffer(id);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Retrive single offer successfully",
+    data: result,
+  });
+});
+
 const WorkBeforeUploadImage = catchAsync(
   async (req: Request, res: Response) => {
     const id = req.params.id;
@@ -149,4 +160,5 @@ export const OfferController = {
   WorkAfterUploadImage,
   OwnerOfferCancel,
   OwnerOfferComplete,
+  SingleOffer,
 };

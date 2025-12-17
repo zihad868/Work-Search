@@ -1,4 +1,9 @@
-import { OfferStatus, Prisma, MessageType, PaymentStatus } from "@prisma/client";
+import {
+  OfferStatus,
+  Prisma,
+  MessageType,
+  PaymentStatus,
+} from "@prisma/client";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import prisma from "../../../shared/prisma";
 import { paginationHelpers } from "../../../utils/paginationHelper";
@@ -129,6 +134,20 @@ const OwnerOffer = async (
     },
     data: users,
   };
+};
+
+const SingleOffer = async (id: string) => {
+  const offer = await prisma.offer.findUnique({
+    where: {
+      id: id,
+    },
+  });
+
+  if (!offer) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Offer not found");
+  }
+
+  return offer;
 };
 
 const WorkBeforeUploadImage = async (
@@ -294,7 +313,6 @@ const OwnerOfferCancel = async (id: string, ownerId: string) => {
   return { work };
 };
 
-
 const OwnerOfferComplete = async (offerId: string, ownerId: string) => {
   const offer = await prisma.offer.findUnique({
     where: { id: offerId },
@@ -311,7 +329,7 @@ const OwnerOfferComplete = async (offerId: string, ownerId: string) => {
     );
   }
 
-  if(offer.paymentStatus !== PaymentStatus.COMPLETED){
+  if (offer.paymentStatus !== PaymentStatus.COMPLETED) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Order not paid");
   }
 
@@ -357,12 +375,12 @@ const OwnerOfferComplete = async (offerId: string, ownerId: string) => {
   return { work: result };
 };
 
-
 export const OfferService = {
   CleanerOffer,
   OwnerOffer,
   WorkBeforeUploadImage,
   WorkAfterUploadImage,
   OwnerOfferCancel,
-  OwnerOfferComplete
+  OwnerOfferComplete,
+  SingleOffer,
 };

@@ -133,6 +133,9 @@ model User {
   // Cleaner Offer Payment
   cleanerPayment   CleanerPayment[]
 
+  // Support
+  support          Support[]
+
   @@map("users")
 }
 
@@ -340,4 +343,18 @@ model CleanerPayment {
 
 
   @@map("clenerPayments")
+}
+
+
+model Support{
+  id         String    @id @default(cuid())
+  userId     String
+  query      String
+
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("supports")
 }

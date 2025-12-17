@@ -16,6 +16,8 @@ router.get(
 
 router.get("/owner-offer", auth(UserRole.OWNER), OfferController.OwnerOffer);
 
+router.get("/single-offer/:id", OfferController.SingleOffer);
+
 router.patch(
   "/work-before/:id",
   auth(UserRole.CLEANER),
