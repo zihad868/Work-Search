@@ -29,6 +29,8 @@ const createRating = async (ownerId: string, data: IRating) => {
   return rating;
 };
 
+
+
 export const OwnerService = {
   createRating,
 };

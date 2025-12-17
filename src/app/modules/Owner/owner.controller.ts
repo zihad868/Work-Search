@@ -15,4 +15,6 @@ const createRating = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+
+
 export const OwnerController = { createRating };

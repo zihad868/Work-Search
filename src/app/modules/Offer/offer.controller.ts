@@ -126,21 +126,20 @@ const WorkAfterUploadImage = catchAsync(async (req: Request, res: Response) => {
 });
 
 const OwnerOfferCancel = catchAsync(async (req: Request, res: Response) => {
-  const offerId = req.params.id;
   const ownerId = req.user.id;
+  const offerId = req.params.offerId;
 
-  const result = await OfferService.OwnerOfferCancel(offerId, ownerId);
+  const result = await OfferService.OwnerOfferCancel(ownerId, offerId);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: "Successfully cancelled offer",
+    message: "Refund request send successfully",
     data: result,
   });
 });
-
 const OwnerOfferComplete = catchAsync(async (req: Request, res: Response) => {
-  const offerId = req.params.id;
+  const offerId = req.params.offerId;
   const ownerId = req.user.id;
 
   const result = await OfferService.OwnerOfferComplete(offerId, ownerId);

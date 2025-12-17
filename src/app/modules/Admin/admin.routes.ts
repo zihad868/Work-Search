@@ -20,7 +20,7 @@ router.patch(
 
 router.patch(
   "/approved/:id",
-  auth(UserRole.ADMIN),
+  // auth(UserRole.ADMIN),
   AdminController.AdminApproped
 );
 

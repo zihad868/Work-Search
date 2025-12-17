@@ -336,19 +336,19 @@ const sendOffer = async (
     throw new ApiError(httpStatus.NOT_FOUND, "Sender not found");
   }
 
-  if (sender.adminApproped === false) {
-    console.log("Wait for admin approped");
-    senderUnableToCreateOffer(senderId);
-    // throw new ApiError(httpStatus.FORBIDDEN, "You are unable to send offer without admin approval")
-    return;
-  }
+  // if (sender.adminApproped === false) {
+  //   console.log("Wait for admin approped");
+  //   senderUnableToCreateOffer(senderId);
+  //   // throw new ApiError(httpStatus.FORBIDDEN, "You are unable to send offer without admin approval")
+  //   return;
+  // }
 
-  if (!sender.stripeDetailsSubmitted && !sender.stripePayoutsEnabled) {
-    console.log("Setup stripe first");
-    senderUnableToCreateOffer(senderId);
-    // throw new ApiError(httpStatus.FORBIDDEN, "You are unable to send offer without admin approval")
-    return;
-  }
+  // if (!sender.stripeDetailsSubmitted && !sender.stripePayoutsEnabled) {
+  //   console.log("Setup stripe first");
+  //   senderUnableToCreateOffer(senderId);
+  //   // throw new ApiError(httpStatus.FORBIDDEN, "You are unable to send offer without admin approval")
+  //   return;
+  // }
 
   const chat = await getOrCreateChat(senderId, receiverId);
 

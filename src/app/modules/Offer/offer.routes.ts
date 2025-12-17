@@ -33,13 +33,13 @@ router.patch(
 );
 
 router.patch(
-  "/owner-offer-cancel/:id",
+  "/owner-offer-cancel/:offerId",
   auth(UserRole.OWNER),
   OfferController.OwnerOfferCancel
 );
 
 router.patch(
-  "/owner-offer-complete/:id",
+  "/owner-offer-complete/:offerId",
   auth(UserRole.OWNER),
   OfferController.OwnerOfferComplete
 );

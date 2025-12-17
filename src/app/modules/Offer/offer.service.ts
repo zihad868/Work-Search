@@ -264,53 +264,39 @@ const WorkAfterUploadImage = async (
   return { work };
 };
 
-const OwnerOfferCancel = async (id: string, ownerId: string) => {
+const OwnerOfferCancel = async (ownerId: string, offerId: string) => {
+  console.log(ownerId, offerId);
+  const existingRefund = await prisma.refundRequest.findUnique({
+    where: {
+      requestedById_offerId: {
+        requestedById: ownerId,
+        offerId: offerId,
+      },
+    },
+  });
+
+  if (existingRefund) {
+    return { message: "You have already requested refund for this offer." };
+  }
+
   const offer = await prisma.offer.findUnique({
     where: {
-      id: id,
+      id: offerId,
     },
   });
 
-  if (!offer) {
-    throw new ApiError(httpStatus.NOT_FOUND, "Offer not found");
+  if(ownerId !== offer?.receiverId){
+    return { message: "You are not authorized to request refund for this offer." };
   }
 
-  // if (offer.workFinished === true) {
-  //   return { message: "Order already finished" };
-  // }
-
-  if (offer.receiverId !== ownerId) {
-    throw new ApiError(
-      httpStatus.UNAUTHORIZED,
-      "You are not able to cancel this order"
-    );
-  }
-
-  const work = await prisma.offer.update({
-    where: {
-      id: offer.id,
-    },
+  const refundRequest = await prisma.refundRequest.create({
     data: {
-      offerStatus: OfferStatus.CANCELLED,
+      offerId: offerId,
+      requestedById: ownerId,
     },
   });
 
-  // Send COMPLETE_JOB notification via WebSocket
-  try {
-    await sendSocketNotification(
-      offer.chatId,
-      offer.receiverId, // owner (sender)
-      offer.senderId, // cleaner (receiver)
-      MessageType.CANCEL_JOB,
-      "The owner has cancelled the job."
-    );
-
-    console.log(`✅ CANCEL_JOB notification sent for offer ${offer.id}`);
-  } catch (error) {
-    console.error("❌ Error sending CANCEL_JOB notification:", error);
-  }
-
-  return { work };
+  return refundRequest;
 };
 
 const OwnerOfferComplete = async (offerId: string, ownerId: string) => {
@@ -346,9 +332,12 @@ const OwnerOfferComplete = async (offerId: string, ownerId: string) => {
       },
     });
 
+    console.log(offer.senderId);
+
+
     // 2️⃣ Credit cleaner wallet
     await tx.cleaner.update({
-      where: { id: offer.senderId },
+      where: { userId: offer.senderId },
       data: {
         wallet: {
           increment: offer.price, // cents preferred

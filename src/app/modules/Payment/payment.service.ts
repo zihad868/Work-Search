@@ -10,7 +10,7 @@ import {
 } from "../../../helpars/stripe/stripe";
 import { ICardPaymentDetails } from "./payment.interface";
 import prisma from "../../../shared/prisma";
-import { Offer, PaymentStatus, Prisma } from "@prisma/client";
+import { Offer, OfferStatus, PaymentStatus, Prisma } from "@prisma/client";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 
@@ -61,6 +61,7 @@ const CreateOwnerPayment = async (
         },
         data: {
           paymentStatus: PaymentStatus.COMPLETED,
+          offerStatus: OfferStatus.ACCEPTED,
         },
       });
 

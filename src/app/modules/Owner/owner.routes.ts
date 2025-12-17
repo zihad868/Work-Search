@@ -15,4 +15,5 @@ router.post(
   OwnerController.createRating
 );
 
+
 export const OwnerRoutes = router;

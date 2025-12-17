@@ -52,13 +52,13 @@ enum OfferStatus {
   PENDING
   ACCEPTED
   COMPLETED
+  CANCEL_REQUESTED
   CANCELLED
 }
 enum PaymentStatus {
   PENDING
   COMPLETED
   REFUNDED
-  PARTIAL_REFUNDED
 }
 
 enum SupportStatus {
@@ -77,8 +77,9 @@ enum MessageType {
 
 enum RefundStatus {
   PENDING
-  APPROVED
   REJECTED
+  REFUNDED
+  PARTIAL_REFUNDED
 }
 
 model User {
@@ -146,7 +147,8 @@ model User {
   cleanerPayment   CleanerPayment[]
 
   // Support
-  support          Support[]
+  support           Support[]
+  refundRequests    RefundRequest[]
 
   @@map("users")
 }
@@ -375,16 +377,21 @@ model Support{
 
 model RefundRequest{
   id                String    @id @default(cuid())
-  offerId           String
-  ownerAmount       Float
-  cleanerAmount     Float
-  refundStatus     RefundStatus @default(PENDING)
+  requestedById     String    
+  offerId           String    
+  ownerAmount       Float     @default(0)
+  cleanerAmount     Float     @default(0)
+  ownerStatus       RefundStatus @default(PENDING)
+  cleanerStatus     RefundStatus @default(PENDING)
 
   offer             Offer         @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  user              User          @relation(fields: [requestedById], references: [id], onDelete: Cascade)
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
+
+  @@unique([requestedById, offerId])
   @@map("refundRequest")
 }
 
