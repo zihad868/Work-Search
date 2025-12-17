@@ -17,4 +17,10 @@ router.get(
   SupportController.getSupport
 );
 
+router.patch(
+  "/update-support-status/:id",
+  // auth(UserRole.ADMIN),
+  SupportController.updateSupportStatus
+);
+
 export const SupportRoutes = router;

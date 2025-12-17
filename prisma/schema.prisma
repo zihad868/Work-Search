@@ -61,6 +61,12 @@ enum PaymentStatus {
   PARTIAL_REFUNDED
 }
 
+enum SupportStatus {
+  PENDING
+  RESOLVED
+  REJECTED
+}
+
 
 enum MessageType {
   TEXT
@@ -347,9 +353,10 @@ model CleanerPayment {
 
 
 model Support{
-  id         String    @id @default(cuid())
-  userId     String
-  query      String
+  id                String    @id @default(cuid())
+  userId            String
+  query             String
+  supportStatus     SupportStatus @default(PENDING)
 
   user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
 

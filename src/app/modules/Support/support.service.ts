@@ -1,5 +1,5 @@
 import prisma from "../../../shared/prisma";
-import { Prisma } from "@prisma/client";
+import { Prisma, SupportStatus } from "@prisma/client";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 
@@ -71,7 +71,29 @@ const getAllSupports = async (
   };
 };
 
+const updateSupportStatus = async (id: string, supportStatus: SupportStatus) => {
+
+  const support = await prisma.support.findUnique({
+    where: {
+      id,
+    },
+  });
+
+  if (!support) {
+    throw new Error("Support not found");
+  }
+
+  const result = await prisma.support.update({
+    where: {
+      id,
+    },
+    data: { supportStatus },
+  });
+  return result;
+};
+
 export const SupportService = {
   createSupport,
   getAllSupports,
+  updateSupportStatus,
 };

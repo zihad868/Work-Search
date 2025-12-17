@@ -34,7 +34,21 @@ const getSupport = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const updateSupportStatus = catchAsync(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { supportStatus } = req.body;
+  
+  const result = await SupportService.updateSupportStatus(id, supportStatus);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Support status updated successfully",
+    data: result,
+  });
+});
+
 export const SupportController = {
   requestSupport,
   getSupport,
+  updateSupportStatus
 };
