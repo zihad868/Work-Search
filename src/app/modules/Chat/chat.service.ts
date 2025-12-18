@@ -4,11 +4,11 @@ import ApiError from "../../../errors/ApiErrors";
 import httpStatus from "http-status";
 import { senderUnableToCreateOffer } from "../../../helpars/Socket/socketHelper";
 
-const ORDER_STATUSES: OfferStatus[] = [
-  "ACCEPTED",
-  "COMPLETED",
-  "CANCEL_REQUESTED",
-  "CANCELLED",
+export const ORDER_STATUSES: OfferStatus[] = [
+  OfferStatus.ACCEPTED,
+  OfferStatus.COMPLETED,
+  OfferStatus.CANCEL_REQUESTED,
+  OfferStatus.CANCELLED,
 ];
 
 
@@ -117,7 +117,7 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
   // Fetch last activity for each chat
   const chatsWithLastActivity = await Promise.all(
     chats.map(async (chat) => {
-      const [lastMessage, lastOffer] = await Promise.all([
+      const [lastMessage, lastOffer, lastCall] = await Promise.all([
         prisma.message.findFirst({
           where: { chatId: chat.id },
           orderBy: { createdAt: "desc" },
@@ -137,6 +137,16 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
             id: true,
             title: true,
             offerStatus: true,
+            createdAt: true,
+            senderId: true,
+          },
+        }),
+        prisma.call.findFirst({
+          where: { chatId: chat.id },
+          orderBy: { createdAt: "desc" },
+          select: {
+            id: true,
+            status: true,
             createdAt: true,
             senderId: true,
           },
@@ -162,6 +172,13 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
           status: lastOffer.offerStatus,
           senderId: lastOffer.senderId,
           createdAt: lastOffer.createdAt,
+        },
+        lastCall && {
+          type: "call" as const,
+          id: lastCall.id,
+          status: lastCall.status,
+          senderId: lastCall.senderId,
+          createdAt: lastCall.createdAt,
         },
       ].filter(
         (activity): activity is NonNullable<typeof activity> =>
@@ -219,29 +236,33 @@ const OrdersChatList = async (
 ) => {
   const skip = (page - 1) * limit;
 
-  const totalChats = await prisma.chat.count({
-    where: {
-      OR: [{ user1Id: userId }, { user2Id: userId }],
-      offers: {
-        some: {
-          offerStatus: { in: ORDER_STATUSES },
-        },
+  // 🔥 chat filter: only accepted / completed / cancelled orders
+  const chatWhere = {
+    OR: [{ user1Id: userId }, { user2Id: userId }],
+    offers: {
+      some: {
+        offerStatus: { in: ORDER_STATUSES },
       },
     },
+  };
+
+  const totalChats = await prisma.chat.count({
+    where: chatWhere,
   });
 
   const chats = await prisma.chat.findMany({
-    where: {
-      OR: [{ user1Id: userId }, { user2Id: userId }],
-      offers: {
-        some: {
-          offerStatus: { in: ORDER_STATUSES },
-        },
-      },
-    },
-
+    where: chatWhere,
     include: {
-      // 🔥 Unread order count
+      // 🔥 unread messages
+      messages: {
+        where: {
+          receiverId: userId,
+          messageStatus: { not: "READ" },
+        },
+        select: { id: true },
+      },
+
+      // 🔥 unread order offers
       offers: {
         where: {
           receiverId: userId,
@@ -272,7 +293,6 @@ const OrdersChatList = async (
         },
       },
     },
-
     skip,
     take: limit,
     orderBy: { updatedAt: "desc" },
@@ -280,22 +300,80 @@ const OrdersChatList = async (
 
   const formattedChats = await Promise.all(
     chats.map(async (chat) => {
-      // last order activity
-      const lastOffer = await prisma.offer.findFirst({
-        where: {
-          chatId: chat.id,
-          offerStatus: { in: ORDER_STATUSES },
-        },
-        orderBy: { createdAt: "desc" },
-        select: {
-          id: true,
-          title: true,
-          offerStatus: true,
-          createdAt: true,
-          senderId: true,
-        },
-      });
+      // 🔥 last message / offer / call
+      const [lastMessage, lastOffer, lastCall] = await Promise.all([
+        prisma.message.findFirst({
+          where: { chatId: chat.id },
+          orderBy: { createdAt: "desc" },
+          select: {
+            id: true,
+            message: true,
+            messageType: true,
+            fileUrls: true,
+            createdAt: true,
+            senderId: true,
+          },
+        }),
+        prisma.offer.findFirst({
+          where: {
+            chatId: chat.id,
+            offerStatus: { in: ORDER_STATUSES },
+          },
+          orderBy: { createdAt: "desc" },
+          select: {
+            id: true,
+            title: true,
+            offerStatus: true,
+            createdAt: true,
+            senderId: true,
+          },
+        }),
+        prisma.call.findFirst({
+          where: { chatId: chat.id },
+          orderBy: { createdAt: "desc" },
+          select: {
+            id: true,
+            status: true,
+            createdAt: true,
+            senderId: true,
+          },
+        }),
+      ]);
 
+      // 🔥 determine last activity
+      const activities = [
+        lastMessage && {
+          type: "message",
+          id: lastMessage.id,
+          content:
+            lastMessage.message ||
+            (lastMessage.fileUrls?.length ? "📎 Attachment" : "Message"),
+          senderId: lastMessage.senderId,
+          createdAt: lastMessage.createdAt,
+        },
+        lastOffer && {
+          type: "offer",
+          id: lastOffer.id,
+          content: lastOffer.title,
+          status: lastOffer.offerStatus,
+          senderId: lastOffer.senderId,
+          createdAt: lastOffer.createdAt,
+        },
+        lastCall && {
+          type: "call",
+          id: lastCall.id,
+          status: lastCall.status,
+          senderId: lastCall.senderId,
+          createdAt: lastCall.createdAt,
+        },
+      ].filter(Boolean) as any[];
+
+      const lastActivity =
+        activities.sort(
+          (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
+        )[0] || null;
+
+      // 🔥 get other user
       const otherUser = chat.user1Id === userId ? chat.user2 : chat.user1;
 
       return {
@@ -314,20 +392,11 @@ const OrdersChatList = async (
           lastSeen: otherUser.lastSeen,
         },
 
-        // 🔥 Order shown as lastMessage
-        lastMessage: lastOffer
-          ? {
-              type: "offer",
-              id: lastOffer.id,
-              content: lastOffer.title,
-              status: lastOffer.offerStatus,
-              senderId: lastOffer.senderId,
-              createdAt: lastOffer.createdAt,
-            }
-          : null,
+        // 🔥 message / offer / call
+        lastMessage: lastActivity,
 
         unread: {
-          total: chat.offers.length,
+          total: chat.messages.length + chat.offers.length,
         },
       };
     })
@@ -563,6 +632,7 @@ const CreateCall = async (
       chatId: chat.id,
       senderId,
       receiverId,
+      status: "REJECTED",
       startTime: new Date(),
     },
   });

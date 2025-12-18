@@ -876,3 +876,7 @@
 {"level":"info","message":"Incoming request: GET /api/v1/admin/get-refund-requests","service":"default-service-name","timestamp":"2025-12-17 19:56:49"}
 {"level":"info","message":"Incoming request: GET /api/v1/admin/get-refund-requests","service":"default-service-name","timestamp":"2025-12-17 19:57:18"}
 {"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-17 20:21:29"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-18 14:53:27"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-18 14:55:08"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-18 14:56:17"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-18 14:56:50"}
