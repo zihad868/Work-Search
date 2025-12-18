@@ -545,7 +545,6 @@ const AcceptOrRejectOffer = async (
 };
 
 const CreateCall = async (
-  chatId: string,
   senderId: string,
   receiverId: string,
 ) => {
@@ -561,9 +560,10 @@ const CreateCall = async (
 
   const newCall = await prisma.call.create({
     data: {
-      chatId,
+      chatId: chat.id,
       senderId,
       receiverId,
+      startTime: new Date(),
     },
   });
 
@@ -573,6 +573,28 @@ const CreateCall = async (
   };
 };
 
+const UpdateCallStatus = async (
+  callId: string,
+  status: CallStatus
+) => {
+  const call = await prisma.call.findUnique({
+    where: { id: callId },
+  });
+
+  if (!call) {
+    throw new Error("Call not found");
+  }
+
+  const updatedCall = await prisma.call.update({
+    where: { id: callId },
+    data: { status: status, endTime: new Date() },
+  });
+
+  return updatedCall;
+};
+
+
+
 export const ChatServices = {
   sendMessage,
   loadChatList,
@@ -581,5 +603,6 @@ export const ChatServices = {
   AcceptOrRejectOffer,
   OrdersChatList,
   ReadChat,
-  CreateCall
+  CreateCall,
+  UpdateCallStatus
 };
