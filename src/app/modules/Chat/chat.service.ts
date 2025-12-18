@@ -86,14 +86,6 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
         },
         select: { id: true },
       },
-      // UNREAD COUNTS - calls where user is receiver and pending/missed
-      calls: {
-        where: {
-          receiverId: userId,
-          status: { in: ["PENDING", "MISSED"] },
-        },
-        select: { id: true },
-      },
 
       // Get other user info
       user1: {
@@ -125,7 +117,7 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
   // Fetch last activity for each chat
   const chatsWithLastActivity = await Promise.all(
     chats.map(async (chat) => {
-      const [lastMessage, lastOffer, lastCall] = await Promise.all([
+      const [lastMessage, lastOffer] = await Promise.all([
         prisma.message.findFirst({
           where: { chatId: chat.id },
           orderBy: { createdAt: "desc" },
@@ -145,16 +137,6 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
             id: true,
             title: true,
             offerStatus: true,
-            createdAt: true,
-            senderId: true,
-          },
-        }),
-        prisma.call.findFirst({
-          where: { chatId: chat.id },
-          orderBy: { createdAt: "desc" },
-          select: {
-            id: true,
-            status: true,
             createdAt: true,
             senderId: true,
           },
@@ -180,14 +162,6 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
           status: lastOffer.offerStatus,
           senderId: lastOffer.senderId,
           createdAt: lastOffer.createdAt,
-        },
-        lastCall && {
-          type: "call" as const,
-          id: lastCall.id,
-          content: `Call ${lastCall.status.toLowerCase()}`,
-          status: lastCall.status,
-          senderId: lastCall.senderId,
-          createdAt: lastCall.createdAt,
         },
       ].filter(
         (activity): activity is NonNullable<typeof activity> =>
@@ -224,7 +198,7 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
 
         // Unread counts
         unread: {
-          total: chat.messages.length + chat.offers.length + chat.calls.length,
+          total: chat.messages.length + chat.offers.length,
         },
       };
     })
@@ -370,6 +344,33 @@ const OrdersChatList = async (
   };
 };
 
+const ReadChat = async (chatId: string, receiverId: string) => {
+  // Read all messages
+  await prisma.message.updateMany({
+    where: {
+      chatId: chatId,
+      receiverId: receiverId,
+      messageStatus: { not: "READ" },
+    },
+    data: {
+      messageStatus: "READ",
+    },
+  });
+  
+  // Read all offers
+  await prisma.offer.updateMany({
+    where: {
+      chatId: chatId,
+      receiverId: receiverId,
+      isRead: false,
+    },
+    data: {
+      isRead: true,
+    },
+  });
+
+  console.log("Chat read");
+};
 
 const loadMessages = async (
   senderId: string,
@@ -388,6 +389,9 @@ const loadMessages = async (
   });
 
   if (!chat) return { chatId: null, items: [], total: 0, page, limit };
+
+  // Read chat
+  ReadChat(chat.id, senderId);
 
   // Fetch Messages
   const messages = await prisma.message.findMany({
