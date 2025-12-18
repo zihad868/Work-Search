@@ -232,6 +232,45 @@ export function initializeWebSocket(server: any) {
             );
           }
 
+          // ===== USER TYPING ===== //
+          if (data.type === "startTyping") {
+            const { receiverId, chatId } = data;
+            
+            // Check if receiver is online
+            const receiverPresence = connectedUsers.get(receiverId);
+            
+            if (receiverPresence) {
+              receiverPresence.ws.send(
+                JSON.stringify({
+                  type: "startTyping",
+                  senderId: senderId,
+                  chatId: chatId,
+                  timestamp: new Date().toISOString()
+                })
+              );
+            }
+          }
+
+          // ===== USER STOPPED TYPING ===== //
+          if (data.type === "stoppedTyping") {
+            const { receiverId, chatId } = data;
+            
+            // Check if receiver is online
+            const receiverPresence = connectedUsers.get(receiverId);
+            
+            if (receiverPresence) {
+              receiverPresence.ws.send(
+                JSON.stringify({
+                  type: "stoppedTyping",
+                  senderId: senderId,
+                  chatId: chatId,
+                  timestamp: new Date().toISOString()
+                })
+              );
+            }
+          }
+
+
           // ===== MANUAL DISCONNECT ===== //
           if (data.type === "disconnect") {
             const presence = connectedUsers.get(senderId);
