@@ -111,7 +111,7 @@ const loadChatList = async (userId: string, page = 1, limit = 20) => {
     },
     skip,
     take: limit,
-    orderBy: { updatedAt: "desc" },
+    orderBy: { updatedAt: "asc" },
   });
 
   // Fetch last activity for each chat
