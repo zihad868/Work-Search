@@ -270,6 +270,84 @@ export function initializeWebSocket(server: any) {
             }
           }
 
+          // ===== CREATE CALL ===== //
+          if (data.type === "createCall") {
+            const { receiverId, chatId } = data;
+
+            const response = await ChatServices.CreateCall(chatId, senderId, receiverId);
+            
+            // Check if receiver is online
+            const receiverPresence = connectedUsers.get(receiverId);
+            
+            if (receiverPresence) {
+              receiverPresence.ws.send(
+                JSON.stringify({
+                  type: "createCall",
+                  senderId: senderId,
+                  chatId: chatId,
+                  timestamp: new Date().toISOString()
+                })
+              );
+            }
+          }
+
+          // ===== ACCEPT CALL ===== //
+          if (data.type === "acceptCall") {
+            const { receiverId, chatId } = data;
+            
+            // Check if receiver is online
+            const receiverPresence = connectedUsers.get(receiverId);
+            
+            if (receiverPresence) {
+              receiverPresence.ws.send(
+                JSON.stringify({
+                  type: "acceptCall",
+                  senderId: senderId,
+                  chatId: chatId,
+                  timestamp: new Date().toISOString()
+                })
+              );
+            }
+          }
+
+          // ===== REJECT CALL ===== //
+          if (data.type === "rejectCall") {
+            const { receiverId, chatId } = data;
+            
+            // Check if receiver is online
+            const receiverPresence = connectedUsers.get(receiverId);
+            
+            if (receiverPresence) {
+              receiverPresence.ws.send(
+                JSON.stringify({
+                  type: "rejectCall",
+                  senderId: senderId,
+                  chatId: chatId,
+                  timestamp: new Date().toISOString()
+                })
+              );
+            }
+          }
+
+          // ===== END CALL ===== //
+          if (data.type === "endCall") {
+            const { receiverId, chatId } = data;
+            
+            // Check if receiver is online
+            const receiverPresence = connectedUsers.get(receiverId);
+            
+            if (receiverPresence) {
+              receiverPresence.ws.send(
+                JSON.stringify({
+                  type: "endCall",
+                  senderId: senderId,
+                  chatId: chatId,
+                  timestamp: new Date().toISOString()
+                })
+              );
+            }
+          }
+
 
           // ===== MANUAL DISCONNECT ===== //
           if (data.type === "disconnect") {

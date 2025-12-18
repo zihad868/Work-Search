@@ -1,4 +1,4 @@
-import { OfferStatus } from "@prisma/client";
+import { CallStatus, OfferStatus } from "@prisma/client";
 import prisma from "../../../shared/prisma";
 import ApiError from "../../../errors/ApiErrors";
 import httpStatus from "http-status";
@@ -544,6 +544,35 @@ const AcceptOrRejectOffer = async (
   return updatedOffer;
 };
 
+const CreateCall = async (
+  chatId: string,
+  senderId: string,
+  receiverId: string,
+) => {
+  const sender = await prisma.user.findUnique({
+    where: { id: senderId },
+  });
+
+  if (!sender) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Sender not found");
+  }
+
+  const chat = await getOrCreateChat(senderId, receiverId);
+
+  const newCall = await prisma.call.create({
+    data: {
+      chatId,
+      senderId,
+      receiverId,
+    },
+  });
+
+  return {
+    chat,
+    call: newCall,
+  };
+};
+
 export const ChatServices = {
   sendMessage,
   loadChatList,
@@ -551,5 +580,6 @@ export const ChatServices = {
   sendOffer,
   AcceptOrRejectOffer,
   OrdersChatList,
-  ReadChat
+  ReadChat,
+  CreateCall
 };
