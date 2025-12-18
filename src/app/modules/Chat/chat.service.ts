@@ -390,8 +390,8 @@ const loadMessages = async (
 
   if (!chat) return { chatId: null, items: [], total: 0, page, limit };
 
-  // Read chat
-  ReadChat(chat.id, senderId);
+  // // Read chat
+  // ReadChat(chat.id, senderId);
 
   // Fetch Messages
   const messages = await prisma.message.findMany({
@@ -550,5 +550,6 @@ export const ChatServices = {
   loadMessages,
   sendOffer,
   AcceptOrRejectOffer,
-  OrdersChatList
+  OrdersChatList,
+  ReadChat
 };

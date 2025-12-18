@@ -199,6 +199,18 @@ export function initializeWebSocket(server: any) {
             );
           }
           
+          // ===== Read Chat ===== //
+          if (data.type === "readChat") {
+            const { chatId } = data;
+            const response = await ChatServices.ReadChat(chatId, senderId);
+
+            ws.send(
+              JSON.stringify({
+                type: "readChat",
+                data: response,
+              })
+            );
+          }
 
 
           // ===== LOAD MESSAGES BETWEEN TWO USERS ===== //
