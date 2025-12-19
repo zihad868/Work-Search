@@ -95,6 +95,40 @@ const getRefundRequests = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const RetriveAllOwnerTransactions = catchAsync(async (req: Request, res: Response) => {
+
+  const options = pick(req.query, paginationFields);
+  const filters = pick(req.query, [
+    "searchTerm"
+  ]);
+
+  const result = await AdminService.RetriveAllOwnerTransactions(filters, options);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Owner transactions retrieved successfully",
+    data: result,
+  });
+});
+
+const RetriveAllCleanerTransactions = catchAsync(async (req: Request, res: Response) => {
+
+  const options = pick(req.query, paginationFields);
+  const filters = pick(req.query, [
+    "searchTerm"
+  ]);
+
+  const result = await AdminService.RetriveAllCleanerTransactions(filters, options);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Cleaner transactions retrieved successfully",
+    data: result,
+  });
+});
+
 export const AdminController = {
   allUsers,
   updateStatus,
@@ -102,4 +136,6 @@ export const AdminController = {
   AdminApproped,
   AdminStats,
   getRefundRequests,
+  RetriveAllOwnerTransactions,
+  RetriveAllCleanerTransactions,
 };

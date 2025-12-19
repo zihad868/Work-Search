@@ -402,6 +402,158 @@ const getRefundRequests = async (
   };
 };
 
+
+const RetriveAllOwnerTransactions = async ( filters: { searchTerm?: string }, options: IPaginationOptions ) => {
+  
+  const { limit, page, skip, sortBy, sortOrder } =
+    paginationHelpers.calculatePagination(options);
+  const { searchTerm } = filters;
+
+  const andConditions: Prisma.OwnerPaymentWhereInput[] = [];
+
+  if(searchTerm){
+    andConditions.push({
+      OR: [
+        {
+          sender: {
+            OR: [
+              { firstName: { contains: searchTerm, mode: "insensitive" } },
+              { lastName: { contains: searchTerm, mode: "insensitive" } },
+              { email: { contains: searchTerm, mode: "insensitive" } },
+              { phoneNumber: { contains: searchTerm, mode: "insensitive" } },
+            ],
+          },
+        },
+      ],
+    });
+  }
+
+  const whereConditions =
+    andConditions.length > 0 ? { AND: andConditions } : {};
+
+  const transactions = await prisma.ownerPayment.findMany({
+    where: whereConditions,
+    select: {
+      id: true,
+      price: true,
+      createdAt: true,
+      sender: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          role: true,
+          phoneNumber: true,
+        },
+      },
+    },
+    skip,
+    take: limit,
+    orderBy:
+      sortBy && sortOrder
+        ? { [sortBy]: sortOrder }
+        : {
+            createdAt: "desc",
+          },
+  });
+
+  const total = await prisma.ownerPayment.count({
+    where: whereConditions,
+  });
+
+  const totalTransactionValue = await prisma.ownerPayment.aggregate({
+    _sum: {
+      price: true,
+    },
+  }); 
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+      totalTransactionValue,
+    },
+    data: transactions,
+  };
+}
+
+const RetriveAllCleanerTransactions =async ( filters: { searchTerm?: string }, options: IPaginationOptions ) => {
+  
+  const { limit, page, skip, sortBy, sortOrder } =
+    paginationHelpers.calculatePagination(options);
+  const { searchTerm } = filters;
+
+  const andConditions: Prisma.CleanerPaymentWhereInput[] = [];
+
+  if(searchTerm){
+    andConditions.push({
+      OR: [
+        {
+          user: {
+            OR: [
+              { firstName: { contains: searchTerm, mode: "insensitive" } },
+              { lastName: { contains: searchTerm, mode: "insensitive" } },
+              { email: { contains: searchTerm, mode: "insensitive" } },
+              { phoneNumber: { contains: searchTerm, mode: "insensitive" } },
+            ],
+          },
+        },
+      ],
+    });
+  }
+
+  const whereConditions =
+    andConditions.length > 0 ? { AND: andConditions } : {};
+
+  const transactions = await prisma.cleanerPayment.findMany({
+    where: whereConditions,
+    select: {
+      id: true,
+      price: true,
+      createdAt: true,
+      user: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          role: true,
+          phoneNumber: true,
+        },
+      },
+    },
+    skip,
+    take: limit,
+    orderBy:
+      sortBy && sortOrder
+        ? { [sortBy]: sortOrder }
+        : {
+            createdAt: "desc",
+          },
+  });
+
+  const total = await prisma.cleanerPayment.count({
+    where: whereConditions,
+  });
+
+  const totalTransactionValue = await prisma.cleanerPayment.aggregate({
+    _sum: {
+      price: true,
+    },
+  }); 
+
+  return {
+    meta: {
+      page,
+      limit,
+      total,
+      totalTransactionValue,
+    },
+    data: transactions,
+  };
+}
 export const AdminService = {
   allUsers,
   updateStatus,
@@ -409,4 +561,6 @@ export const AdminService = {
   GetCleaners,
   AdminStats,
   getRefundRequests,
+  RetriveAllOwnerTransactions,
+  RetriveAllCleanerTransactions,
 };
