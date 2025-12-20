@@ -302,23 +302,32 @@ export function initializeWebSocket(server: any) {
           }
 
           // ===== ACCEPT CALL ===== //
-          if (data.type === "callStatus") {
-            const { callId, status } = data;
+          if (data.type === "updateCallStatus") {
+            const { callId, status, senderId } = data;
 
             const response = await ChatServices.UpdateCallStatus(callId, status);
             
             // Check if receiver is online
-            const receiverPresence = connectedUsers.get(response.receiverId);
+            const receiverPresence = connectedUsers.get(response.senderId);
             
             if (receiverPresence) {
               receiverPresence.ws.send(
                 JSON.stringify({
-                  type: "callStatus",
+                  type: "updateCallStatus",
                   senderId: senderId,
+                  data: response,
                   timestamp: new Date().toISOString()
                 })
               );
             }
+
+            ws.send(
+              JSON.stringify({
+                type: "updateCallStatus",
+                data: response,
+                createdAt: new Date().toISOString(),
+              })
+            );
           }
 
 
