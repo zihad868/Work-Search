@@ -53,7 +53,6 @@ const sendMessage = async (
   });
 
   return {
-    chat,
     message: newMessage,
   };
 };

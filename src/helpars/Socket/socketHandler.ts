@@ -69,7 +69,6 @@ export function initializeWebSocket(server: any) {
               JSON.stringify({
                 type: "sendMessage",
                 data: chatResponse,
-                createdAt: new Date().toISOString(),
               })
             );
 
@@ -80,9 +79,6 @@ export function initializeWebSocket(server: any) {
                 JSON.stringify({
                   type: "newMessage",
                   data: chatResponse,
-                  chatId: chatResponse.chat.id,
-                  senderId,
-                  createdAt: new Date().toISOString(),
                 })
               );
             }
