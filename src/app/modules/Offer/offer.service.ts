@@ -230,6 +230,9 @@ const WorkAfterUploadImage = async (
     where: {
       id: id,
     },
+    include: {
+      receiver: true,
+    }
   });
 
   if (!offer) {
@@ -274,7 +277,7 @@ const WorkAfterUploadImage = async (
       offer.title,
       MessageType.COMPLETE_JOB,
       offer.receiverId,
-      offer.senderId
+      offer.receiver.fcmToken || ""
     );
 
     console.log(`✅ COMPLETE_JOB notification sent for offer ${offer.id}`);
@@ -305,6 +308,9 @@ const OwnerOfferCancel = async (ownerId: string, offerId: string) => {
     where: {
       id: offerId,
     },
+    include: {
+      sender: true,
+    }
   });
 
   if(ownerId !== offer?.receiverId){
@@ -322,12 +328,24 @@ const OwnerOfferCancel = async (ownerId: string, offerId: string) => {
     },
   });
 
+    // Send CANCEL_JOB notification via FCM
+    await NotificationService.OfferNotification(
+      offer.id,
+      offer.title,
+      MessageType.CANCEL_JOB,
+      offer.senderId,
+      offer.sender.fcmToken || ""
+    );
+
   return refundRequest;
 };
 
 const OwnerOfferComplete = async (offerId: string, ownerId: string) => {
   const offer = await prisma.offer.findUnique({
     where: { id: offerId },
+    include: {
+      sender: true,
+    }
   });
 
   if (!offer) {
@@ -385,13 +403,13 @@ const OwnerOfferComplete = async (offerId: string, ownerId: string) => {
     );
 
 
-        // Send START_JOB notification via FCM
+    // Send COMPLETE_JOB notification via FCM
     await NotificationService.OfferNotification(
       offer.id,
       offer.title,
       MessageType.COMPLETE_JOB,
       offer.senderId,
-      offer.receiverId
+      offer.sender.fcmToken || ""
     );
 
   } catch (error) {

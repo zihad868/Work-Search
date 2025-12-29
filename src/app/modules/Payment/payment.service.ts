@@ -10,9 +10,10 @@ import {
 } from "../../../helpars/stripe/stripe";
 import { ICardPaymentDetails } from "./payment.interface";
 import prisma from "../../../shared/prisma";
-import { Offer, OfferStatus, PaymentStatus, Prisma, RefundStatus } from "@prisma/client";
+import { MessageType, Offer, OfferStatus, PaymentStatus, Prisma, RefundStatus } from "@prisma/client";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import { paginationHelpers } from "../../../utils/paginationHelper";
+import { NotificationService } from "../Notification/notification.servive";
 
 const CreateOwnerPayment = async (
   userId: string,
@@ -39,6 +40,9 @@ const CreateOwnerPayment = async (
     where: {
       id: offerId,
     },
+    include: {
+      sender: true,
+    }
   });
 
   if (!offer) {
@@ -86,6 +90,15 @@ const CreateOwnerPayment = async (
           price: offer.price,
         },
       });
+
+      // Send COMPLETE_JOB notification via FCM
+      await NotificationService.OfferNotification(
+        offer.id,
+        offer.title,
+        "PAYMENT_SUCCESS",
+        offer.senderId,
+        offer.sender.fcmToken || ""
+      );
     });
   }
 
