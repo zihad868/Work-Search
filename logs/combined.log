@@ -968,3 +968,6 @@
 {"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-29 15:26:47"}
 {"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-29 15:33:51"}
 {"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-29 15:34:38"}
+{"level":"info","message":"Incoming request: GET /api/v1/admin/get-refund-requests","service":"default-service-name","timestamp":"2025-12-29 15:44:58"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/registration","service":"default-service-name","timestamp":"2025-12-29 16:08:18"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/auth/verify-otp","service":"default-service-name","timestamp":"2025-12-29 16:08:50"}
