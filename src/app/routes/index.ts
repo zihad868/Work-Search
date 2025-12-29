@@ -11,7 +11,6 @@ import { PaymentRoutes } from "../modules/Payment/payment.routes";
 import { ContentRoutes } from "../modules/Content/content.routes";
 import { SupportRoutes } from "../modules/Support/support.routes";
 
-
 const router = express.Router();
 
 const moduleRoutes = [
@@ -50,6 +49,10 @@ const moduleRoutes = [
   {
     path: "/support",
     route: SupportRoutes,
+  },
+  {
+    path: "/upload",
+    route: UploadRoutes,
   },
 ];
 
