@@ -10,10 +10,13 @@ const getCleaner = async (
     searchTerm?: string;
     serviceCategory?: ServiceCategory;
   },
-  options: IPaginationOptions
+  options: IPaginationOptions,
+  userId: string
 ) => {
   const { limit, page, skip } = paginationHelpers.calculatePagination(options);
   const { searchTerm, serviceCategory } = filters;
+
+  console.log(serviceCategory);
 
   const andConditions: Prisma.UserWhereInput[] = [{ role: UserRole.CLEANER }];
 
@@ -26,8 +29,6 @@ const getCleaner = async (
       ],
     });
   }
-
-  console.log(serviceCategory);
 
   andConditions.push({
     cleaners: {

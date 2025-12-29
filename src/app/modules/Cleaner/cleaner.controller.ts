@@ -8,9 +8,10 @@ import httpStatus from "http-status";
 
 const getCleaner = catchAsync(async (req: Request, res: Response) => {
   const options = pick(req.query, paginationFields);
+  const userId = req.user.id;
   const filters = pick(req.query, ["searchTerm", "serviceCategory"]);
 
-  const result = await CleanerService.getCleaner(filters, options);
+  const result = await CleanerService.getCleaner(filters, options, userId);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

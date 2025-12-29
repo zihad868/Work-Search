@@ -817,6 +817,8 @@ const getOwnerProfile = async (email: string) => {
       profileImage: true,
       profileCompleted: true,
       allowNotification: true,
+      stripePayoutsEnabled: true,
+      stripeDetailsSubmitted: true,
       fcmToken: true,
       owners: {
         select: {
