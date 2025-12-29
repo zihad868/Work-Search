@@ -924,3 +924,14 @@
 {"level":"info","message":"Incoming request: POST /api/v1/upload/files","service":"default-service-name","timestamp":"2025-12-29 09:00:15"}
 {"level":"info","message":"Incoming request: POST /api/v1/upload/files","service":"default-service-name","timestamp":"2025-12-29 09:00:26"}
 {"level":"info","message":"Incoming request: POST /api/v1/upload/files","service":"default-service-name","timestamp":"2025-12-29 09:01:58"}
+{"level":"info","message":"Incoming request: GET /api/v1/notification/offer-notifications","service":"default-service-name","timestamp":"2025-12-29 11:19:01"}
+{"level":"info","message":"Incoming request: GET /api/v1/notification/offer-notifications","service":"default-service-name","timestamp":"2025-12-29 11:19:22"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-29 11:19:33"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/owner-profile","service":"default-service-name","timestamp":"2025-12-29 11:19:39"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-29 11:20:02"}
+{"level":"info","message":"Incoming request: GET /api/v1/notification/offer-notifications","service":"default-service-name","timestamp":"2025-12-29 11:20:13"}
+{"level":"info","message":"Incoming request: GET /api/v1/notification/owner-notifications","service":"default-service-name","timestamp":"2025-12-29 11:21:49"}
+{"level":"info","message":"Incoming request: GET /api/v1/notification/owner-notifications","service":"default-service-name","timestamp":"2025-12-29 11:26:07"}
+{"level":"info","message":"Incoming request: GET /api/v1/notification/cleaner-notifications","service":"default-service-name","timestamp":"2025-12-29 11:27:38"}
+{"level":"info","message":"Incoming request: GET /api/v1/notification/owner-notifications","service":"default-service-name","timestamp":"2025-12-29 11:27:47"}
+{"level":"info","message":"Incoming request: GET /api/v1/notification/cleaner-notifications","service":"default-service-name","timestamp":"2025-12-29 11:28:40"}

@@ -158,6 +158,8 @@ model Owner {
   userId      String    @unique
   loacation   String?
   companyName String?
+  latitude    String?
+  longitude   String?
   wallet      Float     @default(0)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

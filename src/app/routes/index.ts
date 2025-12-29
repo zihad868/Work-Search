@@ -10,6 +10,7 @@ import path from "path";
 import { PaymentRoutes } from "../modules/Payment/payment.routes";
 import { ContentRoutes } from "../modules/Content/content.routes";
 import { SupportRoutes } from "../modules/Support/support.routes";
+import { NotificationRoutes } from "../modules/Notification/notification.routes";
 
 const router = express.Router();
 
@@ -53,6 +54,10 @@ const moduleRoutes = [
   {
     path: "/upload",
     route: UploadRoutes,
+  },
+  {
+    path: "/notification",
+    route: NotificationRoutes,
   },
 ];
 
