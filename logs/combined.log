@@ -935,3 +935,15 @@
 {"level":"info","message":"Incoming request: GET /api/v1/notification/cleaner-notifications","service":"default-service-name","timestamp":"2025-12-29 11:27:38"}
 {"level":"info","message":"Incoming request: GET /api/v1/notification/owner-notifications","service":"default-service-name","timestamp":"2025-12-29 11:27:47"}
 {"level":"info","message":"Incoming request: GET /api/v1/notification/cleaner-notifications","service":"default-service-name","timestamp":"2025-12-29 11:28:40"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-29 11:32:06"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-29 11:32:28"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/cleaner-profile","service":"default-service-name","timestamp":"2025-12-29 11:32:35"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-29 11:39:59"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/cleaner-profile","service":"default-service-name","timestamp":"2025-12-29 11:40:02"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-29 11:40:12"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/cleaner-profile","service":"default-service-name","timestamp":"2025-12-29 11:40:17"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/owner-profile","service":"default-service-name","timestamp":"2025-12-29 11:48:32"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-29 11:48:44"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/owner-profile","service":"default-service-name","timestamp":"2025-12-29 11:48:49"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/auth/update-owner","service":"default-service-name","timestamp":"2025-12-29 11:49:21"}
+{"level":"info","message":"Incoming request: GET /api/v1/auth/owner-profile","service":"default-service-name","timestamp":"2025-12-29 11:49:32"}

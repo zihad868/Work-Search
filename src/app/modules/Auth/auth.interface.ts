@@ -29,6 +29,8 @@ export type IUpdateOwner = {
   // Owner table
   loacation?: string;
   companyName?: string;
+  latitude?: string;
+  longitude?: string;
 };
 
 export type IUpdateCleaner = {
