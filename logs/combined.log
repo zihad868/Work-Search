@@ -960,3 +960,11 @@
 {"level":"info","message":"Incoming request: POST /api/v1/auth/registration","service":"default-service-name","timestamp":"2025-12-29 14:11:43"}
 {"level":"info","message":"Incoming request: POST /api/v1/auth/registration","service":"default-service-name","timestamp":"2025-12-29 14:11:53"}
 {"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-29 14:29:04"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-29 15:14:24"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-29 15:18:43"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-29 15:21:47"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-29 15:22:28"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-29 15:25:14"}
+{"level":"info","message":"Incoming request: POST /api/v1/auth/google-login","service":"default-service-name","timestamp":"2025-12-29 15:26:47"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-29 15:33:51"}
+{"level":"info","message":"Incoming request: GET /api/v1/cleaner/get-cleaner","service":"default-service-name","timestamp":"2025-12-29 15:34:38"}

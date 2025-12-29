@@ -5,6 +5,127 @@ import prisma from "../../../shared/prisma";
 import ApiError from "../../../errors/ApiErrors";
 import httpStatus from "http-status";
 
+// const getCleaner = async (
+//   filters: {
+//     searchTerm?: string;
+//     serviceCategory?: ServiceCategory;
+//   },
+//   options: IPaginationOptions,
+//   userId: string
+// ) => {
+//   const { limit, page, skip } = paginationHelpers.calculatePagination(options);
+//   const { searchTerm, serviceCategory } = filters;
+
+
+
+//   const andConditions: Prisma.UserWhereInput[] = [{ role: UserRole.CLEANER }];
+
+//   if (searchTerm) {
+//     andConditions.push({
+//       OR: [
+//         { firstName: { contains: searchTerm, mode: "insensitive" } },
+//         { lastName: { contains: searchTerm, mode: "insensitive" } },
+//         { email: { contains: searchTerm, mode: "insensitive" } },
+//       ],
+//     });
+//   }
+
+//   andConditions.push({
+//     cleaners: {
+//       some: {
+//         serviceCategory: serviceCategory,
+//       },
+//     },
+//   });
+
+//   const whereConditions =
+//     andConditions.length > 0 ? { AND: andConditions } : {};
+
+//   // Fetch all cleaners
+//   const users = await prisma.user.findMany({
+//     where: whereConditions,
+//     select: {
+//       id: true,
+//       firstName: true,
+//       lastName: true,
+//       email: true,
+//       role: true,
+//       phoneNumber: true,
+//       profileImage: true,
+//       isOnline: true,
+//       profileCompleted: true,
+//       cleaners: {
+//         select: {
+//           loacation: true,
+//           serviceCategory: true,
+//           businessName: true,
+//           businessDescription: true,
+//           businessLocation: true,
+//           rate: true,
+//         },
+//       },
+//     },
+//   });
+
+//   // Collect all ratings for these users
+//   const userIds = users.map((u) => u.id);
+//   const ratings = await prisma.rating.findMany({
+//     where: { cleanerId: { in: userIds } },
+//     select: {
+//       cleanerId: true,
+//       rating: true,
+//     },
+//   });
+
+//   // Group ratings by cleaner
+//   const ratingsMap: Record<string, number[]> = {};
+//   ratings.forEach((r) => {
+//     if (!ratingsMap[r.cleanerId]) ratingsMap[r.cleanerId] = [];
+//     ratingsMap[r.cleanerId].push(r.rating);
+//   });
+
+//   // Global average rating (C)
+//   const allRatings = ratings.map((r) => r.rating);
+//   const globalAvg =
+//     allRatings.length > 0
+//       ? allRatings.reduce((sum, rate) => sum + rate, 0) / allRatings.length
+//       : 0;
+
+//   // Minimum vote threshold (m)
+//   const m = 5; // standard value used in Bayesian formulas
+
+//   // Apply Bayesian Weighted Rating
+//   const usersWithRatings = users.map((user) => {
+//     const userRatings = ratingsMap[user.id] || [];
+//     const v = userRatings.length; // number of reviews
+
+//     const avgRating =
+//       v > 0 ? userRatings.reduce((sum, rate) => sum + rate, 0) / v : 0;
+
+//     // ⭐ Bayesian Weighted Rating Formula
+//     const weightedRating =
+//       v > 0 ? (v / (v + m)) * avgRating + (m / (v + m)) * globalAvg : 0;
+
+//     return {
+//       ...user,
+//       totalReviews: v,
+//       avgRating: parseFloat(avgRating.toFixed(1)),
+//       weightedRating: parseFloat(weightedRating.toFixed(2)),
+//     };
+//   });
+
+//   // Sort by weighted rating (best first)
+//   usersWithRatings.sort((a, b) => b.weightedRating - a.weightedRating);
+
+//   // Pagination
+//   const paginatedUsers = usersWithRatings.slice(skip, skip + limit);
+
+//   return {
+//     meta: { page, limit, total: usersWithRatings.length },
+//     data: paginatedUsers,
+//   };
+// };
+
 const getCleaner = async (
   filters: {
     searchTerm?: string;
@@ -16,8 +137,30 @@ const getCleaner = async (
   const { limit, page, skip } = paginationHelpers.calculatePagination(options);
   const { searchTerm, serviceCategory } = filters;
 
-  console.log(serviceCategory);
+  /* -------------------------------------------
+     1. Get current user location
+  -------------------------------------------- */
+  const currentUser = await prisma.user.findUnique({
+    where: { id: userId },
+    include: {
+      owners: true,
+      cleaners: true,
+    },
+  });
 
+  const userLatitude =
+    currentUser?.owners[0]?.latitude ||
+    currentUser?.cleaners[0]?.latitude;
+
+  const userLongitude =
+    currentUser?.owners[0]?.longitude ||
+    currentUser?.cleaners[0]?.longitude;
+
+  const hasUserLocation = Boolean(userLatitude && userLongitude);
+
+  /* -------------------------------------------
+     2. Build filters
+  -------------------------------------------- */
   const andConditions: Prisma.UserWhereInput[] = [{ role: UserRole.CLEANER }];
 
   if (searchTerm) {
@@ -33,7 +176,7 @@ const getCleaner = async (
   andConditions.push({
     cleaners: {
       some: {
-        serviceCategory: serviceCategory,
+        ...(serviceCategory && { serviceCategory }),
       },
     },
   });
@@ -41,7 +184,9 @@ const getCleaner = async (
   const whereConditions =
     andConditions.length > 0 ? { AND: andConditions } : {};
 
-  // Fetch all cleaners
+  /* -------------------------------------------
+     3. Fetch cleaners
+  -------------------------------------------- */
   const users = await prisma.user.findMany({
     where: whereConditions,
     select: {
@@ -62,13 +207,18 @@ const getCleaner = async (
           businessDescription: true,
           businessLocation: true,
           rate: true,
+          latitude: true,
+          longitude: true,
         },
       },
     },
   });
 
-  // Collect all ratings for these users
+  /* -------------------------------------------
+     4. Fetch ratings
+  -------------------------------------------- */
   const userIds = users.map((u) => u.id);
+
   const ratings = await prisma.rating.findMany({
     where: { cleanerId: { in: userIds } },
     select: {
@@ -77,47 +227,109 @@ const getCleaner = async (
     },
   });
 
-  // Group ratings by cleaner
   const ratingsMap: Record<string, number[]> = {};
   ratings.forEach((r) => {
     if (!ratingsMap[r.cleanerId]) ratingsMap[r.cleanerId] = [];
     ratingsMap[r.cleanerId].push(r.rating);
   });
 
-  // Global average rating (C)
+  /* -------------------------------------------
+     5. Bayesian Rating Setup
+  -------------------------------------------- */
   const allRatings = ratings.map((r) => r.rating);
   const globalAvg =
     allRatings.length > 0
       ? allRatings.reduce((sum, rate) => sum + rate, 0) / allRatings.length
       : 0;
 
-  // Minimum vote threshold (m)
-  const m = 5; // standard value used in Bayesian formulas
+  const m = 5;
 
-  // Apply Bayesian Weighted Rating
+  /* -------------------------------------------
+     6. Distance Calculation
+  -------------------------------------------- */
+  const toRad = (value: number) => (value * Math.PI) / 180;
+
+  const calculateDistance = (
+    lat1: number,
+    lon1: number,
+    lat2: number,
+    lon2: number
+  ) => {
+    const R = 6371;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat1)) *
+        Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) ** 2;
+
+    return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  };
+
+  /* -------------------------------------------
+     7. Enrich users with rating & distance
+  -------------------------------------------- */
   const usersWithRatings = users.map((user) => {
     const userRatings = ratingsMap[user.id] || [];
-    const v = userRatings.length; // number of reviews
+    const v = userRatings.length;
 
     const avgRating =
-      v > 0 ? userRatings.reduce((sum, rate) => sum + rate, 0) / v : 0;
+      v > 0 ? userRatings.reduce((sum, r) => sum + r, 0) / v : 0;
 
-    // ⭐ Bayesian Weighted Rating Formula
     const weightedRating =
       v > 0 ? (v / (v + m)) * avgRating + (m / (v + m)) * globalAvg : 0;
+
+    const cleaner = user.cleaners[0];
+
+    let distance: number | null = null;
+
+    if (
+      hasUserLocation &&
+      cleaner.latitude &&
+      cleaner.longitude
+    ) {
+      distance = calculateDistance(
+        Number(userLatitude),
+        Number(userLongitude),
+        Number(cleaner.latitude),
+        Number(cleaner.longitude)
+      );
+    }
 
     return {
       ...user,
       totalReviews: v,
       avgRating: parseFloat(avgRating.toFixed(1)),
       weightedRating: parseFloat(weightedRating.toFixed(2)),
+      distance,
     };
   });
 
-  // Sort by weighted rating (best first)
-  usersWithRatings.sort((a, b) => b.weightedRating - a.weightedRating);
+  /* -------------------------------------------
+     8. SORT LOGIC (FINAL FIX)
+  -------------------------------------------- */
+  usersWithRatings.sort((a, b) => {
+    // ✅ Owner has NO location → rating only
+    if (!hasUserLocation) {
+      return b.weightedRating - a.weightedRating;
+    }
 
-  // Pagination
+    // ✅ Owner has location
+    if (a.distance === null && b.distance === null) {
+      return b.weightedRating - a.weightedRating;
+    }
+    if (a.distance === null) return 1;
+    if (b.distance === null) return -1;
+    if (a.distance !== b.distance) return a.distance - b.distance;
+
+    return b.weightedRating - a.weightedRating;
+  });
+
+  /* -------------------------------------------
+     9. Pagination
+  -------------------------------------------- */
   const paginatedUsers = usersWithRatings.slice(skip, skip + limit);
 
   return {
@@ -125,6 +337,7 @@ const getCleaner = async (
     data: paginatedUsers,
   };
 };
+
 
 const getCleanerById = async (id: string) => {
   // 1️⃣ Fetch cleaner details
