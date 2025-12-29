@@ -10,6 +10,7 @@ import { paginationHelpers } from "../../../utils/paginationHelper";
 import ApiError from "../../../errors/ApiErrors";
 import httpStatus from "http-status";
 import { sendSocketNotification } from "../../../helpars/Socket/socketHelper";
+import { NotificationService } from "../Notification/notification.servive";
 
 const CleanerOffer = async (
   userId: string,
@@ -159,6 +160,10 @@ const WorkBeforeUploadImage = async (
     where: {
       id: id,
     },
+    include: {
+      sender: true,
+      receiver: true,
+    },
   });
 
   if (!offer) {
@@ -195,6 +200,15 @@ const WorkBeforeUploadImage = async (
       offer.receiverId, // owner (receiver)
       MessageType.START_JOB,
       "The cleaner has started the job and uploaded before-work images."
+    );
+
+    // Send START_JOB notification via FCM
+    await NotificationService.OfferNotification(
+      offer.id,
+      offer.title,
+      MessageType.START_JOB,
+      offer.receiverId,
+      offer.receiver.fcmToken || ""
     );
 
     console.log(`✅ START_JOB notification sent for offer ${offer.id}`);
@@ -252,6 +266,15 @@ const WorkAfterUploadImage = async (
       offer.receiverId, // owner (receiver)
       MessageType.COMPLETE_JOB,
       "The cleaner has completed the job and uploaded after-work images."
+    );
+
+    // Send COMPLETE_JOB notification via FCM
+    await NotificationService.OfferNotification(
+      offer.id,
+      offer.title,
+      MessageType.COMPLETE_JOB,
+      offer.receiverId,
+      offer.senderId
     );
 
     console.log(`✅ COMPLETE_JOB notification sent for offer ${offer.id}`);
@@ -360,6 +383,17 @@ const OwnerOfferComplete = async (offerId: string, ownerId: string) => {
       MessageType.COMPLETE_JOB,
       "The owner has completed the job."
     );
+
+
+        // Send START_JOB notification via FCM
+    await NotificationService.OfferNotification(
+      offer.id,
+      offer.title,
+      MessageType.COMPLETE_JOB,
+      offer.senderId,
+      offer.receiverId
+    );
+
   } catch (error) {
     console.error("❌ Error sending COMPLETE_JOB notification:", error);
   }

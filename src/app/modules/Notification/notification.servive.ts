@@ -61,7 +61,7 @@ const CreateCallNotification = async (
   }
 };
 
-const CreateOfferNotification = async (
+const OfferNotification = async (
   offerId: string,
   offerTitle: string,
   notificationType: string,
@@ -258,14 +258,13 @@ const toggleNotification = async (userId: string) => {
     throw new Error("User not found");
   }
   
-  const updatedUser = await prisma.user.update({ where: { id: userId }, data: { allowNotification: !user.allowNotification } });
+  await prisma.user.update({ where: { id: userId }, data: { allowNotification: !user.allowNotification } });
 
-  return updatedUser;
 };
 
 export const NotificationService = {
   CreateCallNotification,
-  CreateOfferNotification,
+  OfferNotification,
   getOwnerNotifications,
   getCleanerNotifications,
   toggleNotification
