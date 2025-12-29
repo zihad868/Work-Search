@@ -50,6 +50,7 @@ const registration = async (payload: IRegisterOwner) => {
       email: isExist.email,
       role: isExist.role,
       profileCompleted: isExist.profileCompleted,
+      fcmToken: isExist.fcmToken,
       message: "OTP sent! Please verify your email",
     };
   }
