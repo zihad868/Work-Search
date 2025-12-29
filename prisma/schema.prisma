@@ -99,6 +99,7 @@ model User {
   fcmToken         String?
   isOnline         Boolean    @default(false)
   lastSeen         DateTime?
+  allowNotification Boolean @default(true)
 
   otp              String?
   otpExpiresAt     DateTime?

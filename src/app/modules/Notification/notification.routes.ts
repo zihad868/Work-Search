@@ -18,5 +18,11 @@ router.get(
   NotificationController.getCleanerNotifications
 );
 
+router.patch(
+  "/toggle-notification",
+  auth(),
+  NotificationController.toggleNotification
+);
+
 
 export const NotificationRoutes = router;

@@ -947,3 +947,7 @@
 {"level":"info","message":"Incoming request: GET /api/v1/auth/owner-profile","service":"default-service-name","timestamp":"2025-12-29 11:48:49"}
 {"level":"info","message":"Incoming request: PATCH /api/v1/auth/update-owner","service":"default-service-name","timestamp":"2025-12-29 11:49:21"}
 {"level":"info","message":"Incoming request: GET /api/v1/auth/owner-profile","service":"default-service-name","timestamp":"2025-12-29 11:49:32"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/notification/toggle-notification","service":"default-service-name","timestamp":"2025-12-29 12:13:52"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/notification/toggle-notification","service":"default-service-name","timestamp":"2025-12-29 12:14:14"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/notification/toggle-notification","service":"default-service-name","timestamp":"2025-12-29 12:14:19"}
+{"level":"info","message":"Incoming request: PATCH /api/v1/notification/toggle-notification","service":"default-service-name","timestamp":"2025-12-29 12:14:24"}

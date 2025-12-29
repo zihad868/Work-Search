@@ -39,7 +39,22 @@ const getCleanerNotifications = catchAsync(async (req: Request, res: Response) =
   });
 });
 
+const toggleNotification  = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user.id;
+  const updatedUser = await NotificationService.toggleNotification(userId);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Notification toggle successfully",
+    data: updatedUser,
+  });
+});
+
+
+
 export const NotificationController = {
     getOwnerNotifications,
-    getCleanerNotifications
+    getCleanerNotifications,
+    toggleNotification
 };

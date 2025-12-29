@@ -195,8 +195,20 @@ const getCleanerNotifications =  async (
   };
 };
 
+const toggleNotification = async (userId: string) => {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) {
+    throw new Error("User not found");
+  }
+  
+  const updatedUser = await prisma.user.update({ where: { id: userId }, data: { allowNotification: !user.allowNotification } });
+
+  return updatedUser;
+};
+
 export const NotificationService = {
   CreateCallNotification,
   getOwnerNotifications,
-  getCleanerNotifications
+  getCleanerNotifications,
+  toggleNotification
 };
