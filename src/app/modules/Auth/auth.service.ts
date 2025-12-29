@@ -815,6 +815,8 @@ const getOwnerProfile = async (email: string) => {
       dateOfBirth: true,
       profileImage: true,
       profileCompleted: true,
+      allowNotification: true,
+      fcmToken: true,
       owners: {
         select: {
           companyName: true,
@@ -853,12 +855,13 @@ const getCleanerProfile = async (email: string) => {
       dateOfBirth: true,
       profileImage: true,
       profileCompleted: true,
-      fcmToken: true,
       lastSeen: true,
       isOnline: true,
       stripePayoutsEnabled: true,
       stripeDetailsSubmitted: true,
       adminApproped: true,
+      allowNotification: true,
+      fcmToken: true,
       cleaners: {
         select: {
           loacation: true,
