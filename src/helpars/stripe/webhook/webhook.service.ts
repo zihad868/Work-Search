@@ -15,9 +15,9 @@ const stripeWebhookHandler = async (req: Request, res: Response) => {
       sig as string,
       config.stripe.stripe_webhook_secret as string
     );
-  } catch (err: any) {
-    console.error("Error", err);
-    console.error(`Webhook signature verification failed.`, err.message);
+  } catch (error: any) {
+    console.error("Error processing webhook:", error);
+    return res.status(400).send(`Webhook Error: ${error.message}`);
   }
 
   console.log("✅ event type: " + event.type);
@@ -35,6 +35,7 @@ const stripeWebhookHandler = async (req: Request, res: Response) => {
     res.status(200).json({ received: true });
   } catch (error) {
     console.error("Error processing webhook:", error);
+    return res.status(500).send("Webhook processing failed");
   }
 };
 

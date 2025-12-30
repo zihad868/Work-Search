@@ -5,7 +5,7 @@ import { webhookService } from "./webhook.service";
 const stripeWebhookHandler = catchAsync(async (req: any, res: any) => {
   await webhookService.stripeWebhookHandler(req, res);
 
-  return res.status(200).json({ received: true });
+  // return res.status(200).json({ received: true });
 
   // sendResponse(res, {
   //     statusCode: httpStatus.OK,
